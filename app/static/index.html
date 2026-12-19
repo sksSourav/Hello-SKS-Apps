@@ -407,9 +407,9 @@ function renderFull(){
       const n=rk2.length;LABP=new Path2D();const LW=4;
       const base=`${t.n} · ${t.nm}`,fs=13;cx.font=`700 ${fs}px Figtree,system-ui`;const maxT=Math.min(Wd*.8,360);let txt=base;
       if(cx.measureText(txt).width>maxT){while(txt.length>8&&cx.measureText(txt+'…').width>maxT)txt=txt.slice(0,-1);txt=txt.trimEnd()+'…'}const tw=cx.measureText(txt).width;
-      const ew=26,gap=2;cx.font='700 8px Figtree,system-ui';for(const g of rk2)g.w=Math.max(cx.measureText(g.lab).width+6,g.n*6,12);cx.font=`700 ${fs}px Figtree,system-ui`;const trW=n?ew+rk2.reduce((a,g)=>a+g.w+gap,0):0,need=Math.max(tw,trW)+16;
+      const ew=17,gap=1.5;cx.font='700 7px Figtree,system-ui';for(const g of rk2)g.w=Math.max(cx.measureText(g.lab).width+4,g.n*4,9);cx.font=`700 ${fs}px Figtree,system-ui`;const trW=n?ew+rk2.reduce((a,g)=>a+g.w+gap,0):0,need=Math.max(tw,trW)+16;
       // the straightest stretch of track near the middle carries the label, kept straight so zooming never bends it
-      const offT=LW/2+5+fs*.6,offR=LW/2+7+6,hwT=tw/2+3,hhT=fs*.6+3,hwR=trW/2+2,hhR=9;
+      const offT=LW/2+5+fs*.6,offR=LW/2+5+4.5,hwT=tw/2+3,hhT=fs*.6+3,hwR=trW/2+2,hhR=7;
       const boxOK=(x,y,hw,hh,co,si)=>{const ex=Math.abs(co)*hw+Math.abs(si)*hh,ey=Math.abs(si)*hw+Math.abs(co)*hh;return x-ex>6&&x+ex<Wd-6&&y-ey>6&&y+ey<Ht-6&&!cov.some(q=>x+ex>q[0]&&x-ex<q[2]&&y+ey>q[1]&&y-ey<q[3])};
       let bc=null;for(let fi=0;fi<=14;fi++){const fr=.15+fi*.05,d=tot*fr,a0=Math.max(0,d-need/2),a1=Math.min(tot,d+need/2),A=at(a0),B=at(a1),L=Math.hypot(B[0]-A[0],B[1]-A[1])||1;let dev=0;
         for(let k=0;k<P.length;k++){if(cum[k]<a0||cum[k]>a1)continue;const e=Math.abs((P[k][0]-A[0])*(B[1]-A[1])-(P[k][1]-A[1])*(B[0]-A[0]))/L;if(e>dev)dev=e}
@@ -423,16 +423,16 @@ function renderFull(){
         const ex=Math.abs(co)*hw+Math.abs(si)*hh,ey=Math.abs(si)*hw+Math.abs(co)*hh;placed.push([x-ex,y-ey,x+ex,y+ey])};
       {const x=bc.tx,y=bc.ty;cx.save();cx.translate(x,y);cx.rotate(an);cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
         cx.lineWidth=3.5;cx.strokeStyle=C.bg;cx.strokeText(txt,0,0);cx.fillStyle=C.hi;cx.fillText(txt,0,0);cx.restore();keep(x,y,tw/2+3,fs*.6+3)}
-      // a small train heading the way it runs on the route: engine in front, then each coach with its number (labels stay readable)
-      if(n){const hh=12,x=bc.rx,y=bc.ry,M=bc.mir,fx=v=>M?-v:v,R=(v,w)=>M?-(v+w):v;cx.save();cx.translate(x,y);cx.rotate(an);let X=-trW/2;
-        cx.fillStyle='#0005';cx.fillRect(X+2,hh/2+1.5,trW-4,1.6);
-        cx.beginPath();cx.moveTo(fx(X+8),-hh/2);cx.lineTo(fx(X+ew-gap),-hh/2);cx.lineTo(fx(X+ew-gap),hh/2);cx.lineTo(fx(X),hh/2);cx.lineTo(fx(X),-hh/2+5);cx.closePath();cx.fillStyle='#c62828';cx.fill();cx.lineWidth=1;cx.strokeStyle='#5a0d0d';cx.stroke();
-        cx.fillStyle='#cfe8ff';cx.fillRect(R(X+3.5,5),-hh/2+3,5,3.5);cx.fillStyle='#fff';cx.font='700 7px Figtree,system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('ENG',fx(X+ew/2+3),2);X+=ew;
-        cx.font='700 8px Figtree,system-ui';
-        for(const g of rk2){const f=CF[g.k]||CF.gn,cw=g.w;cx.beginPath();cx.roundRect?cx.roundRect(R(X,cw),-hh/2+1,cw,hh-1,2.5):cx.rect(R(X,cw),-hh/2+1,cw,hh-1);cx.fillStyle=f[0];cx.fill();cx.lineWidth=.9;cx.strokeStyle='#0007';cx.stroke();
-          if(g.n>1){cx.strokeStyle='#0003';cx.lineWidth=.6;cx.beginPath();for(let q=1;q<g.n;q++){const xx=fx(X+cw*q/g.n);cx.moveTo(xx,-hh/2+2);cx.lineTo(xx,-hh/2+3.5);cx.moveTo(xx,hh/2-2.5);cx.lineTo(xx,hh/2-1)}cx.stroke()}
+      // a compact train heading the way it runs on the route: engine in front, then each coach with its number (labels stay readable)
+      if(n){const hh=9,x=bc.rx,y=bc.ry,M=bc.mir,fx=v=>M?-v:v,R=(v,w)=>M?-(v+w):v;cx.save();cx.translate(x,y);cx.rotate(an);let X=-trW/2;
+        cx.fillStyle='#0005';cx.fillRect(X+2,hh/2+1,trW-4,1.2);
+        cx.beginPath();cx.moveTo(fx(X+6),-hh/2);cx.lineTo(fx(X+ew-gap),-hh/2);cx.lineTo(fx(X+ew-gap),hh/2);cx.lineTo(fx(X),hh/2);cx.lineTo(fx(X),-hh/2+4);cx.closePath();cx.fillStyle='#c62828';cx.fill();cx.lineWidth=1;cx.strokeStyle='#5a0d0d';cx.stroke();
+        cx.fillStyle='#cfe8ff';cx.fillRect(R(X+2.5,4),-hh/2+2,4,2.5);cx.textAlign='center';cx.textBaseline='middle';X+=ew;
+        cx.font='700 7px Figtree,system-ui';
+        for(const g of rk2){const f=CF[g.k]||CF.gn,cw=g.w;cx.beginPath();cx.roundRect?cx.roundRect(R(X,cw),-hh/2+1,cw,hh-1,2):cx.rect(R(X,cw),-hh/2+1,cw,hh-1);cx.fillStyle=f[0];cx.fill();cx.lineWidth=.9;cx.strokeStyle='#0007';cx.stroke();
+          if(g.n>1){cx.strokeStyle='#0003';cx.lineWidth=.6;cx.beginPath();for(let q=1;q<g.n;q++){const xx=fx(X+cw*q/g.n);cx.moveTo(xx,-hh/2+1.5);cx.lineTo(xx,-hh/2+2.5);cx.moveTo(xx,hh/2-1.5);cx.lineTo(xx,hh/2-.5)}cx.stroke()}
           cx.fillStyle='#0007';cx.fillRect(R(X-gap,gap),-.5,gap,1);cx.fillStyle=f[1];cx.fillText(g.lab,fx(X+cw/2),1);X+=cw+gap}
-        cx.restore();keep(x,y,trW/2+2,hh/2+3)}
+        cx.restore();keep(x,y,trW/2+2,hh/2+2)}
       cx.textAlign='left';cx.textBaseline='alphabetic'}}
   // train number and name along each visible active line, once zoomed in
   if(HL.trains.length&&!HL.single&&(V.k>homeK()*1.6||HL.trains.length<=15)){

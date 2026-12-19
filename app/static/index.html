@@ -120,6 +120,7 @@ label{font-size:14px;font-weight:600;color:var(--mut);display:block;margin-botto
 .live .lbtn{display:inline-flex;align-items:center;gap:8px;align-self:start}
 .live .dot{width:9px;height:9px;border-radius:50%;background:#e6261f;box-shadow:0 0 0 3px color-mix(in srgb,#e6261f 25%,transparent)}
 .lcard{border:1px solid color-mix(in srgb,#ff8a00 45%,var(--bd));background:color-mix(in srgb,#ff8a00 7%,var(--bg));border-radius:12px;padding:9px 11px;font-size:14px}
+.bookb{background:#0A5CFF;color:#fff;border-color:#0A5CFF}
 .lcard.est{border-color:color-mix(in srgb,#5b6b85 45%,var(--bd));background:color-mix(in srgb,#5b6b85 7%,var(--bg))}
 .lcard .big{font-size:16px;font-weight:700}.lcard .late{color:#d93a00;font-weight:700}.lcard .ontime{color:var(--ok);font-weight:700}
 .lcard table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}.lcard td{padding:4px 2px;border-top:1px solid var(--bd);vertical-align:top}.lcard td.r{text-align:right;white-space:nowrap}
@@ -169,7 +170,7 @@ label{font-size:14px;font-weight:600;color:var(--mut);display:block;margin-botto
     <button role="tab" id="t-train" aria-selected="true">Train</button>
     <button role="tab" id="t-station" aria-selected="false">Station</button>
     <button role="tab" id="t-journey" aria-selected="false">Journey</button>
-    <button role="tab" id="t-tickets" aria-selected="false">Tickets</button>
+    <button role="tab" id="t-tickets" aria-selected="false">PNR</button>
   </div>
 
   <div class="pane on" id="p-train">
@@ -199,24 +200,29 @@ label{font-size:14px;font-weight:600;color:var(--mut);display:block;margin-botto
     <div id="jOut"><p class="empty">Pick a start and an end station to find trains between them.</p></div>
   </div>
 
-  <div class="pane" id="p-tickets">
-    <div class="ac"><label for="pnrIn">PNR status</label><div class="ctl"><input class="in" id="pnrIn" inputmode="numeric" maxlength="10" placeholder="10-digit PNR" autocomplete="off" style="flex:1"><button class="btn" id="pnrBtn">Check</button></div></div>
-    <div id="pnrOut"></div>
-    <label style="margin-top:6px">Seats and fare</label>
+  <div class="pane" id="p-book">
+    <div class="ctl" style="margin-bottom:6px"><button class="btn" id="bkBack">← Train</button><b id="bkTitle" style="font-size:16px"></b></div>
+    <label style="margin-top:6px">Journey</label>
     <div class="row"><input class="in" id="tkTrain" placeholder="Train no." autocomplete="off"><input class="in" id="tkDate" type="date"></div>
     <div class="row"><input class="in" id="tkFrom" placeholder="From code (NDLS)" autocomplete="off" style="text-transform:uppercase"><input class="in" id="tkTo" placeholder="To code (MMCT)" autocomplete="off" style="text-transform:uppercase"></div>
     <div class="row"><select class="in" id="tkClass"><option>SL</option><option>3A</option><option>2A</option><option>1A</option><option>3E</option><option>CC</option><option>EC</option><option>2S</option><option>EA</option><option>FC</option></select>
       <select class="in" id="tkQuota"><option value="GN">General</option><option value="TQ">Tatkal</option><option value="PT">Premium Tatkal</option><option value="LD">Ladies</option><option value="SS">Senior / lower berth</option></select></div>
     <div class="ctl"><button class="btn" id="seatBtn">Seat availability</button><button class="btn" id="fareBtn">Fare</button></div>
     <div id="tkOut"></div>
-    <details class="note" id="bookbox"><summary>Book on IRCTC: fill in my details</summary>
+    <div id="bookbox" style="margin-top:10px"><label>Passengers</label>
       <p class="sum" style="font-size:13px;margin:6px 0">Opens IRCTC and fills in the train search (stations, date, class and quota above) and your passengers. You log in, solve the captcha, check everything and pay yourself. Your IRCTC password is never asked for or stored; passengers are kept on this device only.</p>
       <div id="paxList"></div>
       <div class="ctl" style="margin-top:6px"><button class="btn" id="paxAdd">+ Passenger</button><input class="in" id="bkMobile" inputmode="numeric" maxlength="10" placeholder="Mobile (optional)" autocomplete="off" style="flex:1;min-width:120px"></div>
-      <div class="ctl" style="margin-top:6px"><button class="btn" id="bkOpen">Open IRCTC and fill</button></div>
+      <div class="ctl" style="margin-top:6px"><button class="btn lbtn" id="bkOpen" style="background:#0A5CFF;color:#fff;border-color:#0A5CFF">Book on IRCTC</button></div>
       <div id="bkOut" style="margin-top:6px"></div>
-    </details>
-    <p class="sum" style="font-size:13px">Check seats and fares on IRCTC before you pay.</p>
+    </div>
+    <p class="sum" style="font-size:13px;margin-top:6px">Check seats and fares on IRCTC before you pay.</p>
+  </div>
+
+  <div class="pane" id="p-tickets">
+    <div class="ac"><label for="pnrIn">PNR status</label><div class="ctl"><input class="in" id="pnrIn" inputmode="numeric" maxlength="10" placeholder="10-digit PNR" autocomplete="off" style="flex:1"><button class="btn" id="pnrBtn">Check</button></div></div>
+    <div id="pnrOut"></div>
+
   </div>
   <details class="note" id="excbox"><summary>Cancelled and diverted today</summary>
     <button class="btn" id="excbtn" style="margin-top:6px">Check now</button><div id="excOut" style="margin-top:6px"></div>
@@ -523,7 +529,7 @@ const trLab=t=>t.rrOnly?`<span><b>${esc(t.n)}</b> ${esc(t.nm)}</span><small>${es
 
 // ---------- tabs ----------
 const tabs=['train','station','journey','tickets'];
-function tab(n){for(const k of tabs){$('t-'+k).setAttribute('aria-selected',k===n);$('p-'+k).classList.toggle('on',k===n)}try{localStorage.setItem('rail-tab',n)}catch(e){}}
+function tab(n){$('p-book').classList.remove('on');for(const k of tabs){$('t-'+k).setAttribute('aria-selected',k===n);$('p-'+k).classList.toggle('on',k===n)}try{localStorage.setItem('rail-tab',n)}catch(e){}}
 for(const k of tabs)$('t-'+k).onclick=()=>{tab(k);refresh(k)};
 const card=(t,body)=>`<button class="tr" data-t="${t.i}"><div class="t"><span class="n">${esc(t.n)}</span><span class="nm">${esc(t.nm)}</span></div>${body}</button>`;
 
@@ -732,8 +738,8 @@ function schedMark(t){const p=schedPos(t);return p&&p.state!=='off'&&p.x!=null?{
 function schedSum(t){const p=schedPos(t)||{state:'off'};return{n:t.n,nm:t.nm||'',dl:null,at:p.at?p.at.n:'',st:p.state==='at'?'should be at':p.state==='between'?'should have left':'not running now',nx:p.next?p.next.n:'',kmh:null}}
 const ntesA='<a class="btn inapp" href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Live status on NTES ↗</a>';
 function liveTrHTML(t){const c=LIVE.tr.get(t.n);LIVEPOS=c&&c.pos||null;
-  if(!rrKey())return`<div class="ctl">${t.rrOnly?'':`<button class="btn lbtn" data-live="follow"><span class="dot"></span>${c?'Following on the map':'Follow on the map'}</button>`}${ntesA}<button class="btn" data-live="tk">Seats / fare</button></div><div id="trExtra"></div>${schedHTML(t)}${t.rrOnly?noKey:''}`;
-  return`<div class="ctl"><button class="btn lbtn" data-live="tr"><span class="dot"></span>${c&&!c.est?'Refresh live status':'Live running status'}</button>${t.rrOnly?'':`<button class="btn" data-live="rr">Today's route</button>`}<button class="btn" data-live="coach">Coach layout</button><button class="btn" data-live="hist">Delay history</button><button class="btn" data-live="tk">Seats / fare</button></div><div id="trExtra"></div>${c&&c.html?c.html:schedHTML(t)}`}
+  if(!rrKey())return`<div class="ctl">${t.rrOnly?'':`<button class="btn lbtn" data-live="follow"><span class="dot"></span>${c?'Following on the map':'Follow on the map'}</button>`}${ntesA}<button class="btn bookb" data-live="tk">Book</button></div><div id="trExtra"></div>${schedHTML(t)}${t.rrOnly?noKey:''}`;
+  return`<div class="ctl"><button class="btn lbtn" data-live="tr"><span class="dot"></span>${c&&!c.est?'Refresh live status':'Live running status'}</button>${t.rrOnly?'':`<button class="btn" data-live="rr">Today's route</button>`}<button class="btn" data-live="coach">Coach layout</button><button class="btn" data-live="hist">Delay history</button><button class="btn bookb" data-live="tk">Book</button></div><div id="trExtra"></div>${c&&c.html?c.html:schedHTML(t)}`}
 function followSched(t){const c=LIVE.tr.get(t.n);LIVE.tr.set(t.n,{html:'',pos:schedMark(t),t:Date.now(),tr:t,est:1,sum:c&&c.sum});feedNote(schedSum(t));liveList();draw()}
 
 function liveStHTML(s){const c=LIVE.st.get(s.c);if(!rrKey())return`<div class="ctl"><button class="btn lbtn" data-soon><span class="dot"></span>Due in the next 2 hours</button>${ntesA}</div>`;return`<div class="ctl"><button class="btn lbtn" data-live="st"><span class="dot"></span>${c?'Refresh live board':'Live arrivals and departures'}</button><button class="btn" data-live="sttt">Current timetable</button></div>${c?c.html:''}`}
@@ -1002,7 +1008,12 @@ $('bkOpen').onclick=()=>{const out=$('bkOut');let D;try{D=bookData()}catch(e){ou
     <div class="ctl" style="margin-top:6px"><a class="btn" id="bkLet" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Fill IRCTC · ${esc(D.train)} · ${D.pax.length} pax</a><a class="btn" href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Open IRCTC</a></div>`;
   $('bkLet').href=code;$('bkLet').addEventListener('click',e=>{e.preventDefault()})};
 paxUI();
-function toTickets(t){$('tkTrain').value=t.n;if(!t.rrOnly&&t.f){$('tkFrom').value=S[t.f[0]].c;$('tkTo').value=S[t.f[(t.k-1)*4]].c}else if(t.src){$('tkFrom').value=t.src;$('tkTo').value=t.dst}tab('tickets')}
+// Book: a journey pane for this train (seats, fare, passengers), then IRCTC opens with everything filled in
+// station codes renamed since the 2017 timetable, as IRCTC knows them now
+const NEWCODE={BCT:'MMCT',CSTM:'CSMT',ALD:'PRYJ',MGS:'DDU',FD:'AYC',HBJ:'RKMP'},nc=c=>NEWCODE[c]||c;
+function toTickets(t){$('tkTrain').value=t.n;if(!t.rrOnly&&t.f){$('tkFrom').value=nc(S[t.f[0]].c);$('tkTo').value=nc(S[t.f[(t.k-1)*4]].c)}else if(t.src){$('tkFrom').value=t.src;$('tkTo').value=t.dst}
+  $('bkTitle').textContent=`${t.n} ${t.nm||''}`;$('tkOut').innerHTML='';$('bkOut').innerHTML='';for(const k of tabs)$('p-'+k).classList.remove('on');$('p-book').classList.add('on');$('panel').scrollTop=0;$('pbody').scrollTop=0}
+$('bkBack').onclick=()=>{tab('train')};
 
 // station: current timetable from RailRadar (saved), also fills in the station's position
 async function stTimetable(si){const s=S[si],box=$('stLive');box.insertAdjacentHTML('beforeend','<p class="sum" data-tmp>Loading timetable…</p>');let html;

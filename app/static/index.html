@@ -61,8 +61,10 @@ button,input,select{font:inherit;color:inherit}
 #panel{position:fixed;z-index:10;left:10px;top:10px;width:min(330px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:10px 4px 10px 12px;font-size:14px;background:var(--bg);border:1px solid var(--bd);border-radius:16px;box-shadow:0 8px 30px #0003}
 #panel.min #pbody{display:none}
 .ph{display:flex;align-items:start;justify-content:space-between;gap:10px}
+.phb{display:flex;gap:6px}#pset[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+#pbody.setmode>*:not(#settings){display:none!important}#settings{display:none}#pbody.setmode>#settings{display:grid;gap:8px}#settings h2{font-size:17px;margin:0}
 .ph p{margin:0;color:var(--mut);font-size:12px;line-height:1.3}
-#pmin{flex:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);cursor:pointer;font-size:18px;line-height:1}
+#pmin,#pset{flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);width:30px;height:30px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);cursor:pointer;font-size:18px;line-height:1}
 #pbody{overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:8px;scrollbar-width:thin;min-height:0}
 .ph{padding-right:8px}
 @media(max-width:600px){#panel{max-height:52dvh}#legend{display:none}}
@@ -118,6 +120,7 @@ label{font-size:14px;font-weight:600;color:var(--mut);display:block;margin-botto
 .live .lbtn{display:inline-flex;align-items:center;gap:8px;align-self:start}
 .live .dot{width:9px;height:9px;border-radius:50%;background:#e6261f;box-shadow:0 0 0 3px color-mix(in srgb,#e6261f 25%,transparent)}
 .lcard{border:1px solid color-mix(in srgb,#ff8a00 45%,var(--bd));background:color-mix(in srgb,#ff8a00 7%,var(--bg));border-radius:12px;padding:9px 11px;font-size:14px}
+.lcard.est{border-color:color-mix(in srgb,#5b6b85 45%,var(--bd));background:color-mix(in srgb,#5b6b85 7%,var(--bg))}
 .lcard .big{font-size:16px;font-weight:700}.lcard .late{color:#d93a00;font-weight:700}.lcard .ontime{color:var(--ok);font-weight:700}
 .lcard table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}.lcard td{padding:4px 2px;border-top:1px solid var(--bd);vertical-align:top}.lcard td.r{text-align:right;white-space:nowrap}
 .lerr{color:var(--line);font-size:14px}
@@ -130,13 +133,38 @@ label{font-size:14px;font-weight:600;color:var(--mut);display:block;margin-botto
 .ctl select{min-height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);padding:4px 10px;font-size:15px}
 </style>
 <section id="panel">
-  <div class="ph"><div><h1>Hello-IRCTC-railways</h1><p>11,112 trains · 8,148 stations</p></div><button id="pmin" aria-label="Collapse panel" aria-expanded="true">−</button></div>
+  <div class="ph"><div><h1>Hello-IRCTC-railways</h1><p>11,112 trains · 8,148 stations</p></div><div class="phb"><button id="pset" aria-label="Settings" aria-expanded="false" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button><button id="pmin" aria-label="Collapse panel" aria-expanded="true">−</button></div></div>
 <div id="pbody">
+  <div id="settings" role="region" aria-label="Settings"><div class="ctl" style="justify-content:space-between"><h2>Settings</h2><button class="btn" id="psetx">Done</button></div>
+  <div class="ctl"><label for="rstyle" style="margin:0">Route lines</label>
+    <select id="rstyle"><option value="curved">Curved</option><option value="straight">Straight lines</option></select></div>
+  <details class="note" id="livecfg"><summary>Live data key (RailRadar)</summary>
+    <p style="margin:6px 0">Live train position, delay and station boards come from <a href="https://railradar.in/docs/quickstart" target="_blank" rel="noopener">RailRadar</a>. It needs your own free API key (500 requests a month): sign in at <a href="https://railradar.in/developers" target="_blank" rel="noopener">railradar.in/developers</a>, add your mobile number, copy the key that starts with <code>rg_</code> and paste it here. The key stays on this device.</p>
+    <div class="ctl"><input class="in" id="rrkey" placeholder="rg_…" autocomplete="off" spellcheck="false" style="flex:1"><button class="btn" id="rrsave">Save</button></div>
+    <p class="sum" id="rrmsg" style="font-size:13px;margin-top:4px"></p>
+    <div class="ctl" style="margin-top:6px"><button class="btn" id="catbtn">Update train list from RailRadar</button></div>
+    <p class="sum" id="catmsg" style="font-size:13px;margin-top:4px">Adds trains newer than the 2017 timetable to the search and full train names (1 request).</p>
+  </details>
+  <details class="note" id="dbbox"><summary>Saved live data on this device</summary>
+    <p class="sum" id="dbmsg" style="font-size:13px;margin:6px 0"></p>
+    <div class="ctl"><button class="btn" id="dbExport">Download as JSON</button><button class="btn" id="dbClear">Delete saved data</button></div>
+  </details>
+  <details class="note" id="sources"><summary>Data sources and licences</summary>
+    <ul>
+      <li><b>Timetable:</b> Indian Railways timetable as of December 2017 (file Train_details_22122017.csv: 11,112 trains, 186,000 stops). It has no days of the week, and times may have changed since 2017, so check NTES or IRCTC before travelling.</li>
+      <li><b>Station positions:</b> <a href="https://github.com/datameet/railways">datameet/railways</a>, CC0. Some positions are estimated along the route; a few are missing.</li>
+      <li><b>State borders:</b> <a href="https://github.com/udit-001/india-maps-data">india-maps-data</a> by udit-001.</li>
+      <li id="osmsrc" hidden><b>Track shapes:</b> contains information from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, © OpenStreetMap contributors, made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>. The derived track data is free to download under the same licence: <a id="osmdl" href="api/download/osm-tracks.geojson">track shapes (GeoJSON)</a>. Where no track match was found, routes are straight lines between stops.</li>
+      <li><b>Live running status:</b> <a href="https://railradar.in/">RailRadar</a> API, with your own key, only when you tap a Live button.</li>
+      <li><b>Live weather:</b> <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, CC BY 4.0 (current conditions on a 2° grid, refreshed every 30 minutes). Your browser asks api.open-meteo.com for it only while a weather layer is on.</li>
+      <li><b>Font:</b> <a href="https://github.com/erikdkennedy/figtree">Figtree</a>, SIL Open Font License 1.1.</li>
+    </ul>
+  </details>
+  </div>
   <div id="pins" aria-live="polite"></div>
   <div id="livelist" class="pinsl" aria-live="polite"></div>
   <div id="livefeed" aria-live="polite"></div>
-  <div class="ctl"><label for="rstyle" style="margin:0">Route lines</label>
-    <select id="rstyle"><option value="curved">Curved</option><option value="straight">Straight lines</option></select></div>
+
   <div class="tabs" role="tablist">
     <button role="tab" id="t-train" aria-selected="true">Train</button>
     <button role="tab" id="t-station" aria-selected="false">Station</button>
@@ -188,33 +216,10 @@ label{font-size:14px;font-weight:600;color:var(--mut);display:block;margin-botto
       <div class="ctl" style="margin-top:6px"><button class="btn" id="bkOpen">Open IRCTC and fill</button></div>
       <div id="bkOut" style="margin-top:6px"></div>
     </details>
-    <p class="sum" style="font-size:13px">PNR, seats and fares are third-party booking data relayed by RailRadar; confirm on IRCTC before you pay. Everything fetched is saved on this device.</p>
+    <p class="sum" style="font-size:13px">Check seats and fares on IRCTC before you pay.</p>
   </div>
-
-  <details class="note" id="livecfg"><summary>Live running status (RailRadar)</summary>
-    <p style="margin:6px 0">Live train position, delay and station boards come from <a href="https://railradar.in/docs/quickstart" target="_blank" rel="noopener">RailRadar</a>. It needs your own free API key (500 requests a month): sign in at <a href="https://railradar.in/developers" target="_blank" rel="noopener">railradar.in/developers</a>, add your mobile number, copy the key that starts with <code>rg_</code> and paste it here. The key stays on this device.</p>
-    <div class="ctl"><input class="in" id="rrkey" placeholder="rg_…" autocomplete="off" spellcheck="false" style="flex:1"><button class="btn" id="rrsave">Save</button></div>
-    <p class="sum" id="rrmsg" style="font-size:13px;margin-top:4px"></p>
-    <div class="ctl" style="margin-top:6px"><button class="btn" id="catbtn">Update train list from RailRadar</button></div>
-    <p class="sum" id="catmsg" style="font-size:13px;margin-top:4px">Adds trains newer than the 2017 timetable to the search and full train names (1 request).</p>
-  </details>
-  <details class="note" id="dbbox"><summary>Saved RailRadar data on this device</summary>
-    <p class="sum" id="dbmsg" style="font-size:13px;margin:6px 0"></p>
-    <div class="ctl"><button class="btn" id="dbExport">Download as JSON</button><button class="btn" id="dbClear">Delete saved data</button></div>
-  </details>
   <details class="note" id="excbox"><summary>Cancelled and diverted today</summary>
-    <button class="btn" id="excbtn" style="margin-top:6px">Check now (RailRadar)</button><div id="excOut" style="margin-top:6px"></div>
-  </details>
-  <details class="note" id="sources"><summary>Data sources and licences</summary>
-    <ul>
-      <li><b>Timetable:</b> Indian Railways timetable as of December 2017 (file Train_details_22122017.csv: 11,112 trains, 186,000 stops). It has no days of the week, and times may have changed since 2017, so check NTES or IRCTC before travelling.</li>
-      <li><b>Station positions:</b> <a href="https://github.com/datameet/railways">datameet/railways</a>, CC0. Some positions are estimated along the route; a few are missing.</li>
-      <li><b>State borders:</b> <a href="https://github.com/udit-001/india-maps-data">india-maps-data</a> by udit-001.</li>
-      <li id="osmsrc" hidden><b>Track shapes:</b> contains information from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, © OpenStreetMap contributors, made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>. The derived track data is free to download under the same licence: <a id="osmdl" href="api/download/osm-tracks.geojson">track shapes (GeoJSON)</a>. Where no track match was found, routes are straight lines between stops.</li>
-      <li><b>Live running status:</b> <a href="https://railradar.in/">RailRadar</a> API, with your own key, only when you tap a Live button.</li>
-      <li><b>Live weather:</b> <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, CC BY 4.0 (current conditions on a 2° grid, refreshed every 30 minutes). Your browser asks api.open-meteo.com for it only while a weather layer is on.</li>
-      <li><b>Font:</b> <a href="https://github.com/erikdkennedy/figtree">Figtree</a>, SIL Open Font License 1.1.</li>
-    </ul>
+    <button class="btn" id="excbtn" style="margin-top:6px">Check now</button><div id="excOut" style="margin-top:6px"></div>
   </details>
 </div>
 </section>
@@ -364,11 +369,11 @@ function renderFull(){
     const step=Math.max(1,Math.ceil(r.stops.length/(V.k<60?8:V.k<150?20:60)));cx.font='700 12px Figtree,system-ui';
     r.stops.forEach((st,j)=>{if(st.x==null)return;const x=sx(st.x),y=sy(st.y);cx.beginPath();cx.arc(x,y,3.5,0,6.283);cx.fillStyle=C.bg;cx.fill();cx.lineWidth=2;cx.strokeStyle=C.hi;cx.stroke();
       if(j%step===0||j===r.stops.length-1){cx.lineWidth=3;cx.strokeStyle=C.bg;cx.strokeText(st.name,x+6,y-7);cx.fillStyle=C.ink;cx.fillText(st.name,x+6,y-7)}})}
-  for(const[n,c]of LIVE.tr){const q=c.pos;if(!q)continue;const x=sx(q.x),y=sy(q.y);if(x<-40||x>Wd+40||y<-40||y>Ht+40)continue;const sel=curT&&curT.n===n;
-    cx.beginPath();cx.arc(x,y,sel?12:9,0,6.283);cx.fillStyle='#ff8a00';cx.globalAlpha=.25;cx.fill();cx.globalAlpha=1;
-    cx.beginPath();cx.arc(x,y,sel?6.5:5,0,6.283);cx.fillStyle='#ff8a00';cx.fill();cx.lineWidth=2.5;cx.strokeStyle=C.bg;cx.stroke();
+  for(const[n,c]of LIVE.tr){const q=c.pos;if(!q)continue;const x=sx(q.x),y=sy(q.y);if(x<-40||x>Wd+40||y<-40||y>Ht+40)continue;const sel=curT&&curT.n===n,mc=q.est?'#5b6b85':'#ff8a00',lc=q.est?'#3d4a60':'#d93a00';
+    cx.beginPath();cx.arc(x,y,sel?12:9,0,6.283);cx.fillStyle=mc;cx.globalAlpha=.25;cx.fill();cx.globalAlpha=1;
+    cx.beginPath();cx.arc(x,y,sel?6.5:5,0,6.283);cx.fillStyle=mc;cx.fill();cx.lineWidth=2.5;cx.strokeStyle=C.bg;cx.stroke();
     if(q.brg!=null){const a=(q.brg-90)*Math.PI/180;cx.beginPath();cx.moveTo(x+Math.cos(a)*13,y+Math.sin(a)*13);cx.lineTo(x+Math.cos(a+2.6)*8,y+Math.sin(a+2.6)*8);cx.lineTo(x+Math.cos(a-2.6)*8,y+Math.sin(a-2.6)*8);cx.closePath();cx.fillStyle='#d93a00';cx.fill()}
-    cx.font='700 12px Figtree,system-ui';cx.lineWidth=3;cx.strokeStyle=C.bg;cx.strokeText(q.label,x+12,y+4);cx.fillStyle='#d93a00';cx.fillText(q.label,x+12,y+4)}
+    cx.font='700 12px Figtree,system-ui';cx.lineWidth=3;cx.strokeStyle=C.bg;cx.strokeText(q.label,x+12,y+4);cx.fillStyle=lc;cx.fillText(q.label,x+12,y+4)}
   const placed=[];
   const hit=(x0,y0,x1,y1)=>{for(const q of placed)if(x0<q[2]&&x1>q[0]&&y0<q[3]&&y1>q[1])return true;return false};
 
@@ -514,7 +519,7 @@ function findSt(q){if(!q)return[];const u=q.toUpperCase(),l=q.toLowerCase();cons
 const stLab=s=>`<span>${esc(s.n)} <small>${esc(s.c)}</small></span><small>${nOf(s)} trains</small>`;
 function findTr(q){if(!q)return[];const l=q.toLowerCase(),d=q.replace(/\D/g,'');const a=[],b=[];for(const t of T){if(d&&t.n.includes(d)&&/^\d/.test(q))(t.n.startsWith(d)||t.n.replace(/^0+/,'').startsWith(d)?a:b).push(t);else if(!/^\d+$/.test(q)&&t.nm.toLowerCase().includes(l))b.push(t);if(a.length>40)break}return a.concat(b).slice(0,12)}
 const trEnds=t=>`${S[t.f[0]].n} → ${S[t.f[(t.k-1)*4]].n}`;
-const trLab=t=>t.rrOnly?`<span><b>${esc(t.n)}</b> ${esc(t.nm)}</span><small>${esc(t.src)} → ${esc(t.dst)} · RailRadar</small>`:`<span><b>${esc(t.n)}</b> ${esc(t.nm)}</span><small>${esc(trEnds(t))}</small>`;
+const trLab=t=>t.rrOnly?`<span><b>${esc(t.n)}</b> ${esc(t.nm)}</span><small>${esc(t.src)} → ${esc(t.dst)} · new train</small>`:`<span><b>${esc(t.n)}</b> ${esc(t.nm)}</span><small>${esc(trEnds(t))}</small>`;
 
 // ---------- tabs ----------
 const tabs=['train','station','journey','tickets'];
@@ -547,12 +552,13 @@ function showStation(si){curS=si;const s=S[si];$('stIn').value=`${s.n} (${s.c})`
   const nTot=L.length;
   if(stQ){const q=stQ.toLowerCase(),u=stQ.toUpperCase();L=L.filter(x=>{const t=x.t;if(/^\d+$/.test(stQ)?t.n.includes(stQ):(' '+t.nm.toLowerCase()).includes(' '+q))return true;for(let j=0;j<t.k;j++){const o=S[t.f[j*4]];if(o.i!==si&&(o.c===u||(' '+o.n.toLowerCase()).includes(' '+q)))return true}return false})}
   if(stFilter==='start')L=L.filter(x=>x.j===0);else if(stFilter==='end')L=L.filter(x=>x.j===x.t.k-1);else if(stFilter==='pass')L=L.filter(x=>x.j>0&&x.j<x.t.k-1);
-  L.sort((p,q)=>((p.d>=0?p.d:p.a)-(q.d>=0?q.d:q.a)));
+  const soonM=nowIST(),due=x=>((x.a>=0?x.a:x.d)-soonM+1440)%1440;if(stFilter==='soon')L=L.filter(x=>due(x)<=120);
+  L.sort(stFilter==='soon'?(p,q)=>due(p)-due(q):(p,q)=>((p.d>=0?p.d:p.a)-(q.d>=0?q.d:q.a)));
   $('stOut').innerHTML=`<p class="sum"><b>${nAll}</b> trains call at <b>${esc(s.n)}</b> (${esc(s.c)})${s.st?`, ${esc(s.st)}`:''}. ${nStart} start here and ${nEnd} end here.${s.x==null?' This station has no map position.':''}</p>
    <div class="live" id="stLive">${liveStHTML(s)}</div>
    <button class="btn pinb" id="stpin" style="margin-top:8px;align-self:start"><svg width="14" height="16" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 21C8 16 2 13 2 8a8 8 0 0 1 16 0c0 5-6 8-8 13z" fill="#d4007a"/></svg>${PINS.has(si)?'Unpin station':'Pin station'}</button>
    <div class="ac" style="margin:10px 0 8px"><label for="stq">Trains that also call at</label><input class="in" id="stq" placeholder="e.g. Puri, PURI or a train name" autocomplete="off" value="${esc(stQ)}"></div>
-   <div class="ctl"><label for="stf" style="margin:0">Show</label><select id="stf"><option value="all">All trains</option><option value="start">Starting here</option><option value="end">Ending here</option><option value="pass">Stopping on the way</option></select><span class="sum">${L.length===nTot?'':`<b>${L.length}</b> of ${nTot} · `}sorted by time here</span></div>
+   <div class="ctl"><label for="stf" style="margin:0">Show</label><select id="stf"><option value="all">All trains</option><option value="start">Starting here</option><option value="end">Ending here</option><option value="pass">Stopping on the way</option><option value="soon">Next 2 hours</option></select><span class="sum">${L.length===nTot?'':`<b>${L.length}</b> of ${nTot} · `}${stFilter==='soon'?'by timetable, soonest first':'sorted by time here'}</span></div>
    <div class="list" style="margin-top:8px">${L.length?L.slice(0,stShow).map(x=>{const t=x.t,j=x.j;const pos=j===0?'Starts here':j===t.k-1?'Ends here':`From ${esc(S[t.f[0]].n)} · to ${esc(S[t.f[(t.k-1)*4]].n)}`;
      return card(t,`<div class="tm">${x.a>=0?`<span>Arr <b>${fm(x.a)}</b></span>`:''}${x.d>=0?`<span>Dep <b>${fm(x.d)}</b></span>`:''}<span class="chip">day ${Math.floor(Math.max(t.abs[j*2],t.abs[j*2+1])/1440)+1}</span></div><div class="sub">${pos}</div>`)}).join('')+(L.length>stShow?`<button class="btn more" id="stmore">Show ${L.length-stShow} more</button>`:''):'<p class="empty">No trains.</p>'}</div>`;
   $('stf').value=stFilter;
@@ -578,7 +584,7 @@ function journey(){const out=$('jOut');
   const so=$('jsort').value;res.sort(so==='dur'?(p,q)=>p.dur-q.dur:so==='near'?(p,q)=>p.sc-q.sc||p.dep-q.dep:(p,q)=>p.dep-q.dep);
   const direct=res.filter(x=>x.sc===0).length,A=S[jA],B=S[jB];
   const tag=(si,d)=>si===jA||si===jB?'':` <span class="chip">${Math.round(d)} km away</span>`;
-  out.innerHTML=`<div class="live"><button class="btn lbtn" id="jLiveBtn"><span class="dot"></span>Live trains today (RailRadar)</button><div id="jLive"></div></div><p class="sum"><b>${res.length}</b> trains found${r?`, <b>${direct}</b> direct between the exact stations`:''}. ${A.x!=null&&B.x!=null?`${esc(A.n)} → ${esc(B.n)} is ~${Math.round(hk(A,B))} km straight-line.`:''}</p>
+  out.innerHTML=`<div class="live"><button class="btn lbtn" id="jLiveBtn"><span class="dot"></span>Live trains today</button><div id="jLive"></div></div><p class="sum"><b>${res.length}</b> trains found${r?`, <b>${direct}</b> direct between the exact stations`:''}. ${A.x!=null&&B.x!=null?`${esc(A.n)} → ${esc(B.n)} is ~${Math.round(hk(A,B))} km straight-line.`:''}</p>
   <div class="list" style="margin-top:8px">${res.length?res.slice(0,jShow).map(x=>{const t=x.t,f=S[t.f[x.i*4]],g=S[t.f[x.j*4]];
     return card(t,`<div class="tm"><span><b>${fm(x.dep)}</b> ${esc(f.n)}${tag(f.i,x.da)}</span><span>→ <b>${fm(t.f[x.j*4+1])}</b> ${esc(g.n)}${tag(g.i,x.db)}</span></div>
      <div class="sub">${dur(x.dur)} · ${x.km} km · ${x.j-x.i-1} stops between · full run ${esc(trEnds(t))}</div>`)}).join('')+(res.length>jShow?`<button class="btn more" id="jmore">Show more (${res.length-jShow} left)</button>`:''):`<p class="empty">No trains found. Try a wider radius or bigger stations nearby.</p>`}</div>`;
@@ -707,12 +713,32 @@ async function rr(path){const k=rrKey();if(!k)throw Object.assign(new Error('nok
     throw new Error(c==='UNAUTHORIZED'?'The API key was not accepted. Check it under "Live running status" below.':c==='TOO_MANY_REQUESTS'?'RailRadar limit reached (30 a minute, 500 a month on the free key). Try again later.':c==='TRAIN_NOT_RUNNING'?'This train does not run today.':c==='TRAIN_NOT_FOUND'?'RailRadar does not know this train number.':c==='STATION_NOT_FOUND'?'RailRadar does not know this station code.':(m||('HTTP '+r.status)))}
   const left=r.headers.get('X-RateLimit-Remaining-Month');if(left!=null){try{localStorage.setItem('rail-rr-left',left)}catch(e){}setTimeout(rrUI,0)}
   return j.data}
-const noKey='<p class="sum" style="font-size:14px">Add your free RailRadar key under <a href="#livecfg" class="tolivecfg">Live running status</a> at the bottom of this panel to see live data.</p>';
+const noKey='<p class="sum" style="font-size:14px">Live delays need a free key: add it in <a href="#" class="tolivecfg">Settings</a>. Without one, the map shows where trains should be by the timetable.</p>';
+const noKeyPnr='<p class="sum" style="font-size:14px">Check this PNR on <a href="https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html?locale=en" target="_blank" rel="noopener">Indian Railways</a>, or add a free key in <a href="#" class="tolivecfg">Settings</a> to see it here.</p>';
+const noKeyTk='<p class="sum" style="font-size:14px">Check seats and fares on <a href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener">IRCTC</a> (the form below fills it in for you), or add a free key in <a href="#" class="tolivecfg">Settings</a> to see them here.</p>';
+// where a train should be now if it runs to time, from the timetable alone (no key, no network)
+const nowIST=()=>{const d=new Date(Date.now()+330*60e3);return d.getUTCHours()*60+d.getUTCMinutes()};
+function schedPos(t){if(!t||!t.abs||t.rrOnly)return null;const k=t.k,A=t.abs,end=A[(k-1)*2],m=nowIST();
+  for(let d=0;d*1440<=end;d++){const e=m+d*1440;if(e<A[1]||e>end)continue;
+    for(let j=0;j<k;j++){const ar=j?A[j*2]:A[1],dp=j<k-1?A[j*2+1]:end,at=S[t.f[j*4]],nx=j<k-1?S[t.f[(j+1)*4]]:null;
+      if(e>=ar&&e<=dp)return{d,j,at,next:nx,state:'at',x:at.x,y:at.y,eta:nx?A[(j+1)*2]-e:0};
+      if(nx&&e>dp&&e<A[(j+1)*2]){const f=(e-dp)/(A[(j+1)*2]-dp);let x=at.x,y=at.y;if(at.x!=null&&nx.x!=null){x=at.x+(nx.x-at.x)*f;y=at.y+(nx.y-at.y)*f}else if(at.x==null){x=nx.x;y=nx.y}
+        return{d,j,at,next:nx,state:'between',x,y,eta:A[(j+1)*2]-e}}}}
+  let w=(A[1]%1440)-m;if(w<0)w+=1440;return{state:'off',wait:w}}
+function schedHTML(t){const p=schedPos(t);if(!p)return'';const note='<div class="sub" style="color:var(--mut);font-size:13px">If on time, from the timetable. The timetable has no running days, so check that it runs today.</div>';
+  if(p.state==='off')return`<div class="lcard est"><div class="big">Not running now</div><div>Next departure from ${esc(S[t.f[0]].n)} at ${fm(t.f[2])}, in ${dur(p.wait)}</div>${note}</div>`;
+  return`<div class="lcard est"><div class="big">${p.state==='at'?'Should be at '+esc(p.at.n):'Between '+esc(p.at.n)+' and '+esc(p.next.n)}</div><div>${p.next?`Next ${esc(p.next.n)} in ${dur(p.eta)}`:'At the last stop'} · ${p.d?`left ${p.d===1?'yesterday':p.d+' days ago'}`:'left today'}</div>${note}</div>`}
+function schedMark(t){const p=schedPos(t);return p&&p.state!=='off'&&p.x!=null?{x:p.x,y:p.y,est:1,label:`${t.n} · timetable`}:null}
+function schedSum(t){const p=schedPos(t)||{state:'off'};return{n:t.n,nm:t.nm||'',dl:null,at:p.at?p.at.n:'',st:p.state==='at'?'should be at':p.state==='between'?'should have left':'not running now',nx:p.next?p.next.n:'',kmh:null}}
+const ntesA='<a class="btn" href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Live status on NTES ↗</a>';
 function liveTrHTML(t){const c=LIVE.tr.get(t.n);LIVEPOS=c&&c.pos||null;
-  return`<div class="ctl"><button class="btn lbtn" data-live="tr"><span class="dot"></span>${c?'Refresh live status':'Live running status'}</button>${t.rrOnly?'':`<button class="btn" data-live="rr">Today's route (RailRadar)</button>`}<button class="btn" data-live="coach">Coach layout</button><button class="btn" data-live="hist">Delay history</button><button class="btn" data-live="tk">Seats / fare</button></div><div id="trExtra"></div>${c?c.html:''}`}
-function liveStHTML(s){const c=LIVE.st.get(s.c);return`<div class="ctl"><button class="btn lbtn" data-live="st"><span class="dot"></span>${c?'Refresh live board':'Live arrivals and departures'}</button><button class="btn" data-live="sttt">Current timetable (RailRadar)</button></div>${c?c.html:''}`}
+  if(!rrKey())return`<div class="ctl">${t.rrOnly?'':`<button class="btn lbtn" data-live="follow"><span class="dot"></span>${c?'Following on the map':'Follow on the map'}</button>`}${ntesA}<button class="btn" data-live="tk">Seats / fare</button></div><div id="trExtra"></div>${schedHTML(t)}${t.rrOnly?noKey:''}`;
+  return`<div class="ctl"><button class="btn lbtn" data-live="tr"><span class="dot"></span>${c&&!c.est?'Refresh live status':'Live running status'}</button>${t.rrOnly?'':`<button class="btn" data-live="rr">Today's route</button>`}<button class="btn" data-live="coach">Coach layout</button><button class="btn" data-live="hist">Delay history</button><button class="btn" data-live="tk">Seats / fare</button></div><div id="trExtra"></div>${c&&c.html?c.html:schedHTML(t)}`}
+function followSched(t){const c=LIVE.tr.get(t.n);LIVE.tr.set(t.n,{html:'',pos:schedMark(t),t:Date.now(),tr:t,est:1,sum:c&&c.sum});feedNote(schedSum(t));liveList();draw()}
+
+function liveStHTML(s){const c=LIVE.st.get(s.c);if(!rrKey())return`<div class="ctl"><button class="btn lbtn" data-soon><span class="dot"></span>Due in the next 2 hours</button>${ntesA}</div>`;return`<div class="ctl"><button class="btn lbtn" data-live="st"><span class="dot"></span>${c?'Refresh live board':'Live arrivals and departures'}</button><button class="btn" data-live="sttt">Current timetable</button></div>${c?c.html:''}`}
 function stIdx(code){const i=CODE[String(code||'').toUpperCase()];return i==null?null:i}
-async function liveTrain(t){const box=$('trLive');if(!box)return;box.querySelector('.lbtn').disabled=true;box.insertAdjacentHTML('beforeend','<p class="sum" data-tmp>Asking RailRadar…</p>');
+async function liveTrain(t){const box=$('trLive');if(!box)return;box.querySelector('.lbtn').disabled=true;box.insertAdjacentHTML('beforeend','<p class="sum" data-tmp>Loading…</p>');
   let html,pos=null;
   try{const d=await rr(`/trains/${encodeURIComponent(t.n.replace(/^0+(?=\d{5})/,''))}/live?includeCoordinates=true&geometry=true&format=polyline`);{const sv={...d};delete sv.geometry;dbPut('live',t.n,sv);for(const r of d.route||[])if(r.lat!=null)dbApplyStation(r.stationCode,r.stationName,r.lat,r.lng)}const _d=d,cl=d.currentLocation||{},rt=d.route||[];
     const here=cl.stationName||cl.stationCode||'',st=String(cl.status||d.status||'').replace(/-/g,' ');
@@ -725,25 +751,28 @@ async function liveTrain(t){const box=$('trLive');if(!box)return;box.querySelect
     const rows=rt.filter(r=>r.isHalt).map(r=>{const past=r.sequence<=(cl.sequence??0),act=r.actualArrival||r.actualDeparture,dly=r.actualDeparture?r.delayDeparture:r.delayArrival;
       return`<tr${past?' style="color:var(--mut)"':''}><td>${esc(r.stationName||r.stationCode)}${r.platform?` <span class="chip">PF ${esc(r.platform)}</span>`:''}</td><td class="r">${act?(past?'':'exp ')+tIST(act):tIST(r.scheduledArrival||r.scheduledDeparture)}${dly>0?` <span class="late">+${dly}</span>`:dly<0?` <span class="ontime">${dly}</span>`:''}</td></tr>`}).join('');
     html=`<div class="lcard"><div class="big">${esc(st||'live')}${here?` · ${esc(here)}`:''}</div><div>${delayTxt(dl)}${cl.speedKmh?` · ${Math.round(cl.speedKmh)} km/h`:''}${d.nextHalt?` · next ${esc(d.nextHalt.stationName||d.nextHalt.stationCode)}`:''}</div>
-      <div class="sub" style="color:var(--mut);font-size:13px">Updated ${esc(ago(d.lastUpdatedAt)||tIST(d.lastUpdatedAt))}${d.trackingMode?` · ${esc(d.trackingMode)}`:''} · RailRadar</div>${rows?`<table>${rows}</table>`:''}</div>`;
-    const _p=LIVE.tr.get(t.n);LIVE.tr.set(t.n,{html,pos,t:Date.now(),tr:t,sum:_p&&_p.sum});feedNote(liveSum(t,_d));liveList()}
+      <div class="sub" style="color:var(--mut);font-size:13px">Updated ${esc(ago(d.lastUpdatedAt)||tIST(d.lastUpdatedAt))}</div>${rows?`<table>${rows}</table>`:''}</div>`;
+    const _p=LIVE.tr.get(t.n);LIVE.tr.set(t.n,{html,pos,t:Date.now(),tr:t,sum:_p&&_p.sum,est:0});feedNote(liveSum(t,_d));liveList()}
   catch(e){html=e.nokey?noKey:`<p class="lerr">${esc(e.message)}</p>`}
   if(curT===t){box.innerHTML=liveTrHTML(t).replace(/(<\/div>)[\s\S]*$/,'$1')+html;if(HL.rr&&RRGEO.has(t.n))HL.rr.geo=RRGEO.get(t.n);draw()}}
-async function liveStation(si){const s=S[si],box=$('stLive');if(!box)return;box.querySelector('.lbtn').disabled=true;box.insertAdjacentHTML('beforeend','<p class="sum" data-tmp>Asking RailRadar…</p>');
+async function liveStation(si){const s=S[si],box=$('stLive');if(!box)return;box.querySelector('.lbtn').disabled=true;box.insertAdjacentHTML('beforeend','<p class="sum" data-tmp>Loading…</p>');
   let html;
   try{const d=await rr(`/stations/${encodeURIComponent(s.c)}/live?hours=4`);dbPut('board',s.c,d);if(d.station){dbPut('station',d.station.code,d.station);dbApplyStation(d.station.code,d.station.name,d.station.lat,d.station.lng)}const _x=0,ek=x=>String(x.live&&(x.live.expectedDepartureTime||x.live.expectedArrivalTime)||'~'),L=(d.trains||[]).slice().sort((p,q)=>ek(p).localeCompare(ek(q)));
     const lab={'at-station':'At station','upcoming':'Coming','not-started':'Not started','departed':'Departed','cancelled':'Cancelled','scheduled':'Scheduled'};
     const rows=L.slice(0,60).map(x=>{const tr=x.train||{},sp=x.stop||{},lv=x.live||{};const known=T.find(o=>o.n===String(tr.number));
       return`<tr${known?` data-tn="${known.i}" style="cursor:pointer"`:''}><td><b>${esc(tr.number||'')}</b> ${esc(tr.name||'')}<br><span style="color:var(--mut)">${esc(lab[lv.type]||lv.type||'')}${sp.platform?` · PF ${esc(sp.platform)}`:''}</span></td><td class="r">${lv.expectedArrivalTime?'arr '+tIST(lv.expectedArrivalTime)+'<br>':''}${lv.expectedDepartureTime?'dep '+tIST(lv.expectedDepartureTime):''}<br>${lv.type==='cancelled'?'<span class="late">cancelled</span>':delayTxt(lv.delayMinutes)}</td></tr>`}).join('');
-    html=`<div class="lcard"><div class="big">Live board · next 4 hours</div><div class="sub" style="color:var(--mut);font-size:13px">${d.count??L.length} trains · times in IST · RailRadar</div>${rows?`<table>${rows}</table>`:'<p class="sum">No trains in this window.</p>'}</div>`;
+    html=`<div class="lcard"><div class="big">Live board · next 4 hours</div><div class="sub" style="color:var(--mut);font-size:13px">${d.count??L.length} trains · times in IST</div>${rows?`<table>${rows}</table>`:'<p class="sum">No trains in this window.</p>'}</div>`;
     LIVE.st.set(s.c,{html})}
   catch(e){html=e.nokey?noKey:`<p class="lerr">${esc(e.message)}</p>`}
   if(curS===si)box.innerHTML=liveStHTML(s).replace(/(<\/div>)[\s\S]*$/,'$1')+html}
-$('trainOut').addEventListener('click',e=>{if(e.target.closest('[data-live="tr"]')&&curT){e.stopPropagation();liveTrain(curT)}else if(e.target.closest('[data-live="rr"]')&&curT){e.stopPropagation();showRR(curT)}else if(e.target.closest('[data-local]')&&curT){e.stopPropagation();showTrain(curT)}else if(e.target.closest('[data-live="coach"]')&&curT){e.stopPropagation();coaches(curT)}else if(e.target.closest('[data-live="hist"]')&&curT){e.stopPropagation();history(curT)}else if(e.target.closest('[data-live="tk"]')&&curT){e.stopPropagation();toTickets(curT)}});
-$('stOut').addEventListener('click',e=>{if(e.target.closest('[data-live="st"]')&&curS!=null){e.stopPropagation();liveStation(curS);return}if(e.target.closest('[data-live="sttt"]')&&curS!=null){e.stopPropagation();stTimetable(curS);return}const r=e.target.closest('tr[data-tn]');if(r){e.stopPropagation();tab('train');showTrain(T[+r.dataset.tn])}},true);
-$('panel').addEventListener('click',e=>{if(e.target.closest('.tolivecfg')){e.preventDefault();const d=$('livecfg');d.open=true;d.scrollIntoView({behavior:'smooth'});$('rrkey').focus()}});
+$('trainOut').addEventListener('click',e=>{if(e.target.closest('[data-live="follow"]')&&curT){e.stopPropagation();followSched(curT);showTrain(curT)}else if(e.target.closest('[data-live="tr"]')&&curT){e.stopPropagation();liveTrain(curT)}else if(e.target.closest('[data-live="rr"]')&&curT){e.stopPropagation();showRR(curT)}else if(e.target.closest('[data-local]')&&curT){e.stopPropagation();showTrain(curT)}else if(e.target.closest('[data-live="coach"]')&&curT){e.stopPropagation();coaches(curT)}else if(e.target.closest('[data-live="hist"]')&&curT){e.stopPropagation();history(curT)}else if(e.target.closest('[data-live="tk"]')&&curT){e.stopPropagation();toTickets(curT)}});
+$('stOut').addEventListener('click',e=>{if(e.target.closest('[data-soon]')&&curS!=null){e.stopPropagation();stFilter='soon';showStation(curS);return}if(e.target.closest('[data-live="st"]')&&curS!=null){e.stopPropagation();liveStation(curS);return}if(e.target.closest('[data-live="sttt"]')&&curS!=null){e.stopPropagation();stTimetable(curS);return}const r=e.target.closest('tr[data-tn]');if(r){e.stopPropagation();tab('train');showTrain(T[+r.dataset.tn])}},true);
+// settings sheet (gear): key, saved data, sources and display options, out of the way of the map tools
+function settings(on){$('pbody').classList.toggle('setmode',on);$('pset').setAttribute('aria-expanded',on);if(on){$('panel').scrollTop=0;$('pbody').scrollTop=0}}
+$('pset').onclick=()=>{const on=!$('pbody').classList.contains('setmode');if(on&&$('pmin').getAttribute('aria-expanded')==='false')$('pmin').click();settings(on)};$('psetx').onclick=()=>settings(false);
+$('panel').addEventListener('click',e=>{if(e.target.closest('.tolivecfg')){e.preventDefault();settings(true);const d=$('livecfg');d.open=true;$('rrkey').focus()}});
 function rrUI(){const k=rrKey();$('rrkey').value=k;let left='';try{left=localStorage.getItem('rail-rr-left')||''}catch(e){}$('rrmsg').textContent=k?`Key saved on this device${left?` · ${left} requests left this month`:''}.`:'No key yet: live buttons will ask for one.'}
-$('rrsave').onclick=()=>{const v=$('rrkey').value.trim();try{v?localStorage.setItem('rail-rr-key',v):localStorage.removeItem('rail-rr-key')}catch(e){}rrUI()};rrUI();
+$('rrsave').onclick=()=>{const v=$('rrkey').value.trim();try{v?localStorage.setItem('rail-rr-key',v):localStorage.removeItem('rail-rr-key')}catch(e){}rrUI();if(curT&&!curT.rrOnly&&$('trLive'))$('trLive').innerHTML=liveTrHTML(curT);if(curS!=null&&$('stLive'))$('stLive').innerHTML=liveStHTML(S[curS]);feedUI()};rrUI();
 
 // ---------- RailRadar: current trains, today's routes and track, journeys, disruptions ----------
 const RRGEO=new Map();
@@ -767,7 +796,7 @@ async function rrRoute(n){const c=await dbGet('route',n);if(c&&Date.now()-c.t<7*
     stops:(sch.route||[]).filter(x=>x.isHalt!==false).map(x=>({code:x.station&&x.station.code,name:x.station&&x.station.name,lat:x.station&&x.station.lat,lng:x.station&&x.station.lng,arr:x.arrival,dep:x.departure,day:x.departureDay||x.arrivalDay,km:x.distance,pf:x.platform})),enc};
   await dbPut('route',n,r);dbApplyRoute(r);return r}
 async function showRR(t){curT=t;tab('train');$('trainIn').value=`${t.n} ${t.nm}`;const out=$('trainOut');
-  out.innerHTML=`<div class="live" id="trLive">${liveTrHTML(t)}</div><p class="sum">Loading today's route from RailRadar…</p>`;
+  out.innerHTML=`<div class="live" id="trLive">${liveTrHTML(t)}</div><p class="sum">Loading today's route…</p>`;
   let r;try{r=await rrRoute(t.n)}catch(e){out.innerHTML=`<div class="live" id="trLive">${liveTrHTML(t)}</div>`+(e.nokey?noKey:`<p class="lerr">${esc(e.message)}</p>`);return}
   if(curT!==t)return;const stops=r.stops.map(x=>({...x,x:x.lng!=null?PX(x.lng):null,y:x.lat!=null?PY(x.lat):null}));
   const geo=RRGEO.get(t.n)||(r.enc?poly(r.enc):null);
@@ -775,22 +804,22 @@ async function showRR(t){curT=t;tab('train');$('trainIn').value=`${t.n} ${t.nm}`
   out.innerHTML=`<div class="live" id="trLive">${liveTrHTML(t)}</div><div class="tr" style="cursor:default"><div class="t"><span class="n">${esc(t.n)}</span><span class="nm">${esc(r.name||t.nm)}</span></div>
     <div class="sub">${esc(stops[0]?stops[0].name:'')} → ${esc(stops.length?stops[stops.length-1].name:'')}</div>
     <div class="sub">${stops.length} stops${r.distance?` · ${Math.round(r.distance)} km`:''}${r.duration?` · ${dur(r.duration)}`:''}${r.type?` · ${esc(r.type)}`:''}${days?` · runs ${esc(days)}`:''}</div>
-    <div class="sub" style="font-size:13px">Current timetable and track from RailRadar${t.rrOnly?'':' · <a href="#" data-local>show the 2017 timetable</a>'}</div></div>
+    <div class="sub" style="font-size:13px">Current timetable and track${t.rrOnly?'':' · <a href="#" data-local>show the 2017 timetable</a>'}</div></div>
     <ol class="stops" style="margin-top:12px">${stops.map((x,j)=>`<li${x.code&&CODE[x.code]!=null?` data-s="${CODE[x.code]}"`:''}><span>${esc(x.name||x.code)} <span class="c">${esc(x.code||'')}${x.pf?` · PF ${esc(x.pf)}`:''}</span></span><span class="tt">${j===0?'dep '+esc(x.dep||''):j===stops.length-1?'arr '+esc(x.arr||''):esc(x.arr||'')+' – '+esc(x.dep||'')}</span><span class="c">Day ${x.day||1}</span><span class="k">${x.km!=null?Math.round(x.km)+' km':''}</span></li>`).join('')}</ol>`;
   HL={trains:[],marks:[],single:true,rr:{stops,geo}};fitStations(stops.filter(x=>x.x!=null));draw();coachAuto(t)}
 // list of trains being followed live, with one refresh for all (the list is kept on the device)
 function liveList(){const b=$('livelist');if(!b)return;const L=[...LIVE.tr.values()].filter(c=>c.tr);
-  b.innerHTML=L.length?`<span>Live on map</span>${L.map(c=>`<span class="pc"><button data-lgo="${esc(c.tr.n)}">${esc(c.pos?c.pos.label:c.tr.n)}</button><button data-lun="${esc(c.tr.n)}" aria-label="Stop following ${esc(c.tr.n)}">×</button></span>`).join('')}<button class="btn" id="lrefresh" style="min-height:32px">Refresh all (${L.length})</button>`:'';
+  b.innerHTML=L.length?`<span>Following</span>${L.map(c=>`<span class="pc"><button data-lgo="${esc(c.tr.n)}">${esc(c.pos?c.pos.label:c.tr.n)}</button><button data-lun="${esc(c.tr.n)}" aria-label="Stop following ${esc(c.tr.n)}">×</button></span>`).join('')}<button class="btn" id="lrefresh" style="min-height:32px">Refresh all (${L.length})</button>`:'';
   try{localStorage.setItem('rail-live-follow',JSON.stringify(L.map(c=>c.tr.n)))}catch(e){}feedUI()}
 $('livelist').addEventListener('click',async e=>{const g=e.target.closest('[data-lgo]'),u=e.target.closest('[data-lun]');
   if(u){LIVE.tr.delete(u.dataset.lun);liveList();draw();return}
   if(g){const c=LIVE.tr.get(g.dataset.lgo);if(c){c.tr.rrOnly?showRR(c.tr):showTrain(c.tr);if(c.pos)fitBox(c.pos.x-1.5,c.pos.y-1.5,c.pos.x+1.5,c.pos.y+1.5)}return}
   if(e.target.id==='lrefresh'){e.target.disabled=true;await liveRefreshAll()}});
 async function liveRefreshAll(){if(FEED.busy)return;FEED.busy=1;let err='';
-  for(const c of[...LIVE.tr.values()]){try{if(curT===c.tr&&$('trLive'))await liveTrain(c.tr);else await liveTrainQuiet(c.tr)}catch(er){err=er.nokey?'Add your RailRadar key first.':er.message}}
+  for(const c of[...LIVE.tr.values()]){try{if(!rrKey()){if(!c.tr.rrOnly)schedOne(c)}else if(curT===c.tr&&$('trLive'))await liveTrain(c.tr);else await liveTrainQuiet(c.tr)}catch(er){err=er.nokey?'':er.message}}
   FEED.busy=0;FEED.last=Date.now();FEED.err=err;FEED.next=FEED.every?Date.now()+FEED.every*60e3:0;liveList();draw()}
 async function liveTrainQuiet(t){const d=await rr(`/trains/${encodeURIComponent(t.n.replace(/^0+(?=\d{5})/,''))}/live?includeCoordinates=true`),cl=d.currentLocation||{},co=cl.coordinates,c=LIVE.tr.get(t.n);if(!c)return;const dl=cl.delayMinutes??d.delayMinutes;
-  if(co&&co.lat!=null)c.pos={x:PX(co.lng),y:PY(co.lat),brg:cl.bearingDegrees,label:`${t.n} · ${dl>0?'+'+dl+' min':dl<0?dl+' min':'on time'}`};c.t=Date.now();feedNote(liveSum(t,d))}
+  c.est=0;if(co&&co.lat!=null)c.pos={x:PX(co.lng),y:PY(co.lat),brg:cl.bearingDegrees,label:`${t.n} · ${dl>0?'+'+dl+' min':dl<0?dl+' min':'on time'}`};c.t=Date.now();feedNote(liveSum(t,d))}
 // ---------- live feed: followed trains refresh on their own; every change (delay, station, status) is listed, newest first ----------
 const FEED={every:0,next:0,last:0,busy:0,err:'',log:[]};
 try{FEED.every=+(localStorage.getItem('rail-feed-min')||0)||0;FEED.log=JSON.parse(localStorage.getItem('rail-feed-log')||'[]')}catch(e){}
@@ -805,6 +834,7 @@ function feedRow(x){const dl=x.dl==null?'':x.dl>0?`<span class="late">${x.dl} mi
 function feedUI(){const b=$('livefeed');if(!b)return;const n=[...LIVE.tr.values()].filter(c=>c.tr).length;if(!n&&!FEED.log.length){b.innerHTML='';return}
   let left='';try{left=localStorage.getItem('rail-rr-left')||''}catch(e){}
   const perH=FEED.every&&n?Math.ceil(n*60/FEED.every):0,mins=FEED.next?Math.max(0,Math.round((FEED.next-Date.now())/60e3)):null;
+  if(!rrKey()){b.innerHTML=`<p class="sum" style="font-size:13px">${n?'Following by the timetable, updated every minute. For live delays add a free key in <a href="#" class="tolivecfg">Settings</a>.':'Follow a train to fill this feed.'}</p>${FEED.log.length?`<ol class="flog">${FEED.log.slice(0,12).map(feedRow).join('')}</ol><button class="btn" id="feedClear" style="min-height:32px;justify-self:start">Clear</button>`:''}`;return}
   const st=!n?'Follow a train with its Live button to fill this feed.':FEED.every?`Next check ${mins?`in ${mins} min`:'soon'} · about ${perH} requests an hour${left?` · ${left} left this month`:''}`:`Auto-refresh is off${left?` · ${left} requests left this month`:''}`;
   b.innerHTML=`<div class="ctl"><label for="feedEvery" style="margin:0">Live feed · refresh</label><select id="feedEvery">${[[0,'Off'],[2,'every 2 min'],[5,'every 5 min'],[10,'every 10 min'],[15,'every 15 min'],[30,'every 30 min']].map(([v,l])=>`<option value="${v}"${v===FEED.every?' selected':''}>${l}</option>`).join('')}</select>${FEED.log.length?'<button class="btn" id="feedClear" style="min-height:32px">Clear</button>':''}</div>
     <p class="sum" style="font-size:13px">${esc(st)}${FEED.err?` · <span class="lerr" style="display:inline">${esc(FEED.err)}</span>`:''}${FEED.last?` · checked ${tIST(FEED.last)}`:''}</p>${FEED.log.length?`<ol class="flog">${FEED.log.slice(0,12).map(feedRow).join('')}</ol>`:''}`}
@@ -812,26 +842,29 @@ $('livefeed').addEventListener('change',e=>{if(e.target.id!=='feedEvery')return;
   FEED.next=FEED.every?Date.now()+(FEED.last&&Date.now()-FEED.last<FEED.every*60e3?FEED.every*60e3-(Date.now()-FEED.last):0):0;feedUI();feedTick()});
 $('livefeed').addEventListener('click',e=>{if(e.target.id==='feedClear'){FEED.log=[];try{localStorage.removeItem('rail-feed-log')}catch(er){}feedUI()}});
 // one tick every 20 s: refresh when due, only while the page is visible, and stop before the monthly allowance runs out
+function schedOne(c){c.pos=schedMark(c.tr);c.est=1;c.t=Date.now();feedNote(schedSum(c.tr))}
 function feedTick(){if(!FEED.every||FEED.busy||document.hidden||!rrKey())return;const n=[...LIVE.tr.values()].filter(c=>c.tr).length;if(!n||Date.now()<FEED.next)return;
   let left=NaN;try{left=parseInt(localStorage.getItem('rail-rr-left'),10)}catch(e){}
   if(left<n+20){FEED.every=0;FEED.err='Auto-refresh stopped: fewer than 20 RailRadar requests left this month.';try{localStorage.setItem('rail-feed-min',0)}catch(e){}feedUI();return}
   liveRefreshAll()}
-setInterval(()=>{feedTick();if(FEED.every&&!document.hidden)feedUI()},20e3);document.addEventListener('visibilitychange',feedTick);
+// without a key followed trains move by the timetable every minute (no requests)
+let schedM=-1;setInterval(()=>{feedTick();if(!rrKey()&&!document.hidden&&nowIST()!==schedM){schedM=nowIST();let n=0;for(const c of LIVE.tr.values())if(c.tr&&!c.tr.rrOnly){schedOne(c);n++}if(n){liveList();draw()}}else if(FEED.every&&!document.hidden)feedUI()},20e3);document.addEventListener('visibilitychange',feedTick);
 // followed trains come back after a reload (positions on the next refresh)
 function feedRestore(){let L=[];try{L=JSON.parse(localStorage.getItem('rail-live-follow')||'[]')}catch(e){}
   for(const n of L){if(LIVE.tr.has(n))continue;const t=T.find(o=>o.n===n)||(RRCAT&&RRCAT.byN.get(n))||{n,nm:'',rrOnly:true,src:'',dst:''};const s=FEED.log.find(x=>x.n===n);
     LIVE.tr.set(n,{html:'',pos:null,t:0,tr:t,sum:s?{n,dl:s.dl,at:s.at,st:s.st}:null})}
+  if(!rrKey())for(const c of LIVE.tr.values())if(c.tr&&!c.tr.rrOnly)schedOne(c);
   liveList();if(L.length&&FEED.every){FEED.next=Date.now();feedTick()}}
 // journey: trains running between the two stations today, with live delay at the start station
-async function liveJourney(){const box=$('jLive');if(!box||jA==null||jB==null)return;box.innerHTML='<p class="sum">Asking RailRadar…</p>';
+async function liveJourney(){const box=$('jLive');if(!box||jA==null||jB==null)return;box.innerHTML='<p class="sum">Loading…</p>';
   try{const d=await rr(`/trains/between/${encodeURIComponent(S[jA].c)}/${encodeURIComponent(S[jB].c)}?live=true&date=${istDate()}`);dbPut('between',S[jA].c+'-'+S[jB].c+'-'+istDate(),d);const L=d.trains||[];
-    box.innerHTML=`<div class="lcard"><div class="big">Today, live · ${L.length} trains</div><div class="sub" style="color:var(--mut);font-size:13px">${esc(d.from?d.from.name:S[jA].n)} → ${esc(d.to?d.to.name:S[jB].n)} · times in IST · RailRadar</div><table>${L.map(x=>{const tr=x.train||{},lv=x.live||{},known=RRCAT&&RRCAT.byN.get(String(tr.number))||T.find(o=>o.n===String(tr.number));
+    box.innerHTML=`<div class="lcard"><div class="big">Today, live · ${L.length} trains</div><div class="sub" style="color:var(--mut);font-size:13px">${esc(d.from?d.from.name:S[jA].n)} → ${esc(d.to?d.to.name:S[jB].n)} · times in IST</div><table>${L.map(x=>{const tr=x.train||{},lv=x.live||{},known=RRCAT&&RRCAT.byN.get(String(tr.number))||T.find(o=>o.n===String(tr.number));
       return`<tr data-jt="${esc(tr.number)}" style="cursor:pointer"><td><b>${esc(tr.number)}</b> ${esc(tr.name||'')}<br><span style="color:var(--mut)">${esc(x.from&&x.from.departure||'')} → ${esc(x.to&&x.to.arrival||'')}${x.duration?` · ${dur(x.duration)}`:''}</span></td><td class="r">${lv.type?esc(String(lv.type).replace(/-/g,' '))+'<br>':''}${lv.expectedDepartureTime?'dep '+tIST(lv.expectedDepartureTime)+'<br>':''}${lv.type==='cancelled'?'<span class="late">cancelled</span>':delayTxt(lv.delayMinutes)}</td></tr>`}).join('')}</table></div>`}
   catch(e){box.innerHTML=e.nokey?noKey:`<p class="lerr">${esc(e.message)}</p>`}}
 function openTrainNo(n,nm){n=String(n);const t=T.find(o=>o.n===n);if(t){tab('train');showTrain(t)}else{const v=RRCAT&&RRCAT.m.get(n);showRR({rrOnly:true,n,nm:nm||(v&&v.nm)||n,src:v?v.src:'',dst:v?v.dst:''})}}
 $('jOut').addEventListener('click',e=>{if(e.target.closest('#jLiveBtn')){e.stopPropagation();liveJourney();return}const r=e.target.closest('tr[data-jt]');if(r){e.stopPropagation();openTrainNo(r.dataset.jt)}},true);
 // disruptions today
-async function liveExc(){const box=$('excOut');box.innerHTML='<p class="sum">Asking RailRadar…</p>';
+async function liveExc(){const box=$('excOut');box.innerHTML='<p class="sum">Loading…</p>';
   try{const d=await rr('/trains/exceptions');dbPut('exceptions',istDate(),d);const _e=0,sm=d.summary||{},L=d.trains||[];
     box.innerHTML=`<p class="sum">${sm.total??L.length} trains affected: ${sm.cancelled||0} cancelled, ${sm.partiallyCancelled||0} partly cancelled, ${sm.diverted||0} diverted, ${sm.rescheduled||0} rescheduled.</p><div class="lcard"><table>${L.slice(0,200).map(x=>`<tr data-jt="${esc(x.trainNumber)}" style="cursor:pointer"><td><b>${esc(x.trainNumber)}</b> ${esc(x.trainName||'')}<br><span style="color:var(--mut)">${esc(x.message||'')}</span></td><td class="r"><span class="late">${esc(String(x.primaryType||x.status||'').replace(/_/g,' '))}</span><br>${esc(x.startDate||'')}</td></tr>`).join('')}</table></div>`}
   catch(e){box.innerHTML=e.nokey?noKey:`<p class="lerr">${esc(e.message)}</p>`}}
@@ -866,14 +899,14 @@ async function coaches(t){const box=$('trExtra');box.innerHTML='<p class="sum">L
   try{const d=await rrc('coaches',t.n,`/trains/${encodeURIComponent(t.n)}/coaches`,30*864e5);COACH.set(t.n,d);draw();const rk=d.rake||[];
     const parts=rk.length?rk.map(c=>`<span class="${coachCls(c.code||'',c.classType)}" title="${esc((c.classType||'')+' '+(c.className||''))}">${esc(c.code||'')}</span>`):String(d.coachPosition||'').split('-').filter(Boolean).map(c=>`<span class="${coachCls(c)}">${esc(c)}</span>`);
     const sum=d.summary?Object.entries(d.summary).map(([k,v])=>`${v}× ${esc(k)}`).join(' · '):'';
-    box.innerHTML=`<div class="lcard"><div class="big">Coach layout · ${d.totalCoaches||parts.length} coaches</div><div class="rake">${parts.join('')}</div><div class="sub" style="color:var(--mut);font-size:13px">${sum}${sum?' · ':''}engine end first · ${ageTxt(d._t)} · RailRadar</div></div>`}
+    box.innerHTML=`<div class="lcard"><div class="big">Coach layout · ${d.totalCoaches||parts.length} coaches</div><div class="rake">${parts.join('')}</div><div class="sub" style="color:var(--mut);font-size:13px">${sum}${sum?' · ':''}engine end first · ${ageTxt(d._t)}</div></div>`}
   catch(e){box.innerHTML=e.nokey?noKey:`<p class="lerr">${esc(e.message)}</p>`}}
 // delay history
 async function history(t){const box=$('trExtra');box.innerHTML='<p class="sum">Loading delay history…</p>';
   try{const d=await rrc('delay',t.n,`/trains/${encodeURIComponent(t.n)}/delay`,12*36e5);const sm=d.summary||{},rt=d.route||[];
     box.innerHTML=`<div class="lcard"><div class="big">Delay history</div>${rt.length?`<div>Average arrival delay <b>${Math.round(sm.averageArrivalDelayMinutes||0)} min</b> · on time ${Math.round(sm.punctualityPercentage||0)}%${sm.maxDelayStation?` · worst at ${esc(sm.maxDelayStation.stationName||sm.maxDelayStation.stationCode)} (${sm.maxDelayStation.delayMinutes} min)`:''}</div>
       <table>${rt.map(r=>{const a=r.arrivalDelayMinutes??r.delayArrival,dp=r.departureDelayMinutes??r.delayDeparture;return`<tr><td>${esc(r.stationName||r.stationCode)}</td><td class="r">${a!=null?`arr ${delayTxt(Math.round(a))}`:''}${dp!=null&&a!=null?'<br>':''}${dp!=null?`dep ${delayTxt(Math.round(dp))}`:''}</td></tr>`}).join('')}</table>`:`<p class="sum">${esc(d.message||'No history for this train yet.')}</p>`}
-      <div class="sub" style="color:var(--mut);font-size:13px">${ageTxt(d._t)} · RailRadar</div></div>`}
+      <div class="sub" style="color:var(--mut);font-size:13px">${ageTxt(d._t)}</div></div>`}
   catch(e){box.innerHTML=e.nokey?noKey:`<p class="lerr">${esc(e.message)}</p>`}}
 // tickets: PNR
 const pnrRow=p=>`<tr><td>Passenger ${p.passengerNumber}<br><span style="color:var(--mut)">booked ${esc(p.bookingStatus||'')}</span></td><td class="r"><b class="${p.isConfirmed?'ontime':p.isCancelled?'late':''}">${esc(p.currentStatus||'')}</b>${p.coach?`<br>${esc(p.coach)} ${esc(p.berthNumber??'')} ${esc(p.berthCode||'')}`:''}</td></tr>`;
@@ -883,7 +916,7 @@ function pnrHTML(d,pr){const tr=d.train||{},j=d.journey||{},ch=d.charting||{};
     ${pr?`<div style="margin-top:6px"><b>${esc(pr.header||'')}</b> · ${Math.round((pr.probability||0)*100)}% chance of confirmation</div>`:(d.passengers||[]).some(p=>p.isWaitlisted||p.isRAC)?'<button class="btn" id="pnrPred" style="margin-top:6px">Confirmation chance</button>':''}</div>`}
 async function pnr(force){const v=$('pnrIn').value.replace(/\D/g,'');const out=$('pnrOut');if(v.length!==10){out.innerHTML='<p class="lerr">A PNR has 10 digits.</p>';return}
   out.innerHTML='<p class="sum">Checking…</p>';try{const d=await rrc('pnr',v,`/pnr/${v}`,force?0:0);const pr=await dbGet('pnrpred',v);out.innerHTML=pnrHTML(d,pr)}
-  catch(e){const old=await dbGet('pnr',v);out.innerHTML=(e.nokey?noKey:`<p class="lerr">${esc(e.message)}</p>`)+(old?pnrHTML(old):'')}savedPnrs()}
+  catch(e){const old=await dbGet('pnr',v);out.innerHTML=(e.nokey?noKeyPnr:`<p class="lerr">${esc(e.message)}</p>`)+(old?pnrHTML(old):'')}savedPnrs()}
 async function savedPnrs(){const L=(await dbAll('pnr')).sort((a,b)=>b.t-a.t).slice(0,8);const out=$('pnrOut');if(!L.length||out.querySelector('#pnrSaved'))return;
   out.insertAdjacentHTML('beforeend',`<div id="pnrSaved" class="sum" style="font-size:13px;margin-top:6px">Saved: ${L.map(r=>`<a href="#" data-pnr="${esc(r.id)}">${esc(r.id)}</a> (${esc((r.data.train||{}).number||'')})`).join(' · ')}</div>`)}
 $('pnrBtn').onclick=()=>pnr(true);$('pnrIn').addEventListener('keydown',e=>{if(e.key==='Enter')pnr(true)});
@@ -896,12 +929,12 @@ async function seats(){const out=$('tkOut');let p;try{p=tkParams()}catch(e){out.
   try{const d=await rrc('seats',p.id,`/trains/${encodeURIComponent(p.n)}/seats?${p.qs}`,30*60e3);
     out.innerHTML=`<div class="lcard"><div class="big">${esc(d.trainNumber||p.n)} ${esc(d.trainName||'')} · ${esc(p.c)} ${esc(p.q)}</div><div class="sub" style="color:var(--mut);font-size:13px">${esc(p.f)} → ${esc(p.t)} · ${ageTxt(d._t)}</div>
       <div class="cal">${(d.calendar||[]).map(x=>`<div class="${x.isAvailable?'ok':'wl'}"><b>${esc(x.date||x.rawDate||'')}</b><br>${esc(x.status||'')}</div>`).join('')}</div></div>`}
-  catch(e){out.innerHTML=e.nokey?noKey:`<p class="lerr">${esc(e.message)}</p>`}}
+  catch(e){out.innerHTML=e.nokey?noKeyTk:`<p class="lerr">${esc(e.message)}</p>`}}
 async function fare(){const out=$('tkOut');let p;try{p=tkParams()}catch(e){out.innerHTML=`<p class="lerr">${esc(e.message)}</p>`;return}out.innerHTML='<p class="sum">Getting the fare…</p>';
   try{const d=await rrc('fare',p.id,`/trains/${encodeURIComponent(p.n)}/fare?${p.qs}`,24*36e5),b=d.breakdown||{};const lab={baseFare:'Base fare',reservationCharge:'Reservation',superfastCharge:'Superfast',otherCharge:'Other',tatkalFare:'Tatkal',goodsServiceTax:'GST',cateringCharge:'Catering',dynamicFare:'Dynamic fare'};
     out.innerHTML=`<div class="lcard"><div class="big">₹${esc(b.totalFare??'—')} · ${esc(p.c)} ${esc(p.q)}</div><div class="sub" style="color:var(--mut);font-size:13px">${esc(d.trainNumber||p.n)} ${esc(d.trainName||'')} · ${esc(p.f)} → ${esc(p.t)}${d.distance?` · ${esc(d.distance)} km`:''} · ${ageTxt(d._t)}</div>
       <table>${Object.entries(lab).filter(([k])=>b[k]!=null&&+b[k]!==0).map(([k,l])=>`<tr><td>${l}</td><td class="r">₹${esc(b[k])}</td></tr>`).join('')}</table></div>`}
-  catch(e){out.innerHTML=e.nokey?noKey:`<p class="lerr">${esc(e.message)}</p>`}}
+  catch(e){out.innerHTML=e.nokey?noKeyTk:`<p class="lerr">${esc(e.message)}</p>`}}
 $('seatBtn').onclick=seats;$('fareBtn').onclick=fare;
 $('t-tickets').addEventListener('click',()=>{tab('tickets');savedPnrs()});
 {const d=new Date(Date.now()+330*60000+864e5);$('tkDate').value=d.toISOString().slice(0,10)}
@@ -973,7 +1006,7 @@ function toTickets(t){$('tkTrain').value=t.n;if(!t.rrOnly&&t.f){$('tkFrom').valu
 async function stTimetable(si){const s=S[si],box=$('stLive');box.insertAdjacentHTML('beforeend','<p class="sum" data-tmp>Loading timetable…</p>');let html;
   try{const d=await rrc('sttt',s.c,`/stations/${encodeURIComponent(s.c)}/trains`,7*864e5),st=d.station||{};if(st.code){dbPut('station',st.code,st);dbApplyStation(st.code,st.name,st.lat,st.lng)}
     const L=(d.trains||[]).slice().sort((a,b)=>String(a.stop&&(a.stop.departure||a.stop.arrival)||'~').localeCompare(String(b.stop&&(b.stop.departure||b.stop.arrival)||'~')));
-    html=`<div class="lcard"><div class="big">${esc(st.name||s.n)} · ${d.count??L.length} trains today</div><div class="sub" style="color:var(--mut);font-size:13px">${st.city?esc(st.city)+' · ':''}${st.railwayLines?esc([].concat(st.railwayLines).join(', '))+' · ':''}${ageTxt(d._t)} · RailRadar</div>
+    html=`<div class="lcard"><div class="big">${esc(st.name||s.n)} · ${d.count??L.length} trains today</div><div class="sub" style="color:var(--mut);font-size:13px">${st.city?esc(st.city)+' · ':''}${st.railwayLines?esc([].concat(st.railwayLines).join(', '))+' · ':''}${ageTxt(d._t)}</div>
       <table>${L.slice(0,300).map(x=>{const tr=x.train||{},sp=x.stop||{};return`<tr data-tn2="${esc(tr.number)}" style="cursor:pointer"><td><b>${esc(tr.number)}</b> ${esc(tr.name||'')}<br><span style="color:var(--mut)">${esc(tr.source&&tr.source.name||'')} → ${esc(tr.destination&&tr.destination.name||'')}</span></td><td class="r">${sp.arrival?'arr '+esc(sp.arrival)+'<br>':''}${sp.departure?'dep '+esc(sp.departure):''}</td></tr>`}).join('')}</table></div>`}
   catch(e){html=e.nokey?noKey:`<p class="lerr">${esc(e.message)}</p>`}
   if(curS===si)box.innerHTML=liveStHTML(s).replace(/(<\/div>)[\s\S]*$/,'$1')+html}

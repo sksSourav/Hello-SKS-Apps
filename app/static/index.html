@@ -714,8 +714,8 @@ async function rr(path){const k=rrKey();if(!k)throw Object.assign(new Error('nok
   const left=r.headers.get('X-RateLimit-Remaining-Month');if(left!=null){try{localStorage.setItem('rail-rr-left',left)}catch(e){}setTimeout(rrUI,0)}
   return j.data}
 const noKey='<p class="sum" style="font-size:14px">Live delays need a free key: add it in <a href="#" class="tolivecfg">Settings</a>. Without one, the map shows where trains should be by the timetable.</p>';
-const noKeyPnr='<p class="sum" style="font-size:14px">Check this PNR on <a href="https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html?locale=en" target="_blank" rel="noopener">Indian Railways</a>, or add a free key in <a href="#" class="tolivecfg">Settings</a> to see it here.</p>';
-const noKeyTk='<p class="sum" style="font-size:14px">Check seats and fares on <a href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener">IRCTC</a> (the form below fills it in for you), or add a free key in <a href="#" class="tolivecfg">Settings</a> to see them here.</p>';
+const noKeyPnr='<p class="sum" style="font-size:14px">Check this PNR on <a class="inapp" href="https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html?locale=en" target="_blank" rel="noopener">Indian Railways</a>, or add a free key in <a href="#" class="tolivecfg">Settings</a> to see it here.</p>';
+const noKeyTk='<p class="sum" style="font-size:14px">Check seats and fares on <a class="inapp" href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener">IRCTC</a> (the form below fills it in for you), or add a free key in <a href="#" class="tolivecfg">Settings</a> to see them here.</p>';
 // where a train should be now if it runs to time, from the timetable alone (no key, no network)
 const nowIST=()=>{const d=new Date(Date.now()+330*60e3);return d.getUTCHours()*60+d.getUTCMinutes()};
 function schedPos(t){if(!t||!t.abs||t.rrOnly)return null;const k=t.k,A=t.abs,end=A[(k-1)*2],m=nowIST();
@@ -730,7 +730,7 @@ function schedHTML(t){const p=schedPos(t);if(!p)return'';const note='<div class=
   return`<div class="lcard est"><div class="big">${p.state==='at'?'Should be at '+esc(p.at.n):'Between '+esc(p.at.n)+' and '+esc(p.next.n)}</div><div>${p.next?`Next ${esc(p.next.n)} in ${dur(p.eta)}`:'At the last stop'} · ${p.d?`left ${p.d===1?'yesterday':p.d+' days ago'}`:'left today'}</div>${note}</div>`}
 function schedMark(t){const p=schedPos(t);return p&&p.state!=='off'&&p.x!=null?{x:p.x,y:p.y,est:1,label:`${t.n} · timetable`}:null}
 function schedSum(t){const p=schedPos(t)||{state:'off'};return{n:t.n,nm:t.nm||'',dl:null,at:p.at?p.at.n:'',st:p.state==='at'?'should be at':p.state==='between'?'should have left':'not running now',nx:p.next?p.next.n:'',kmh:null}}
-const ntesA='<a class="btn" href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Live status on NTES ↗</a>';
+const ntesA='<a class="btn inapp" href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Live status on NTES ↗</a>';
 function liveTrHTML(t){const c=LIVE.tr.get(t.n);LIVEPOS=c&&c.pos||null;
   if(!rrKey())return`<div class="ctl">${t.rrOnly?'':`<button class="btn lbtn" data-live="follow"><span class="dot"></span>${c?'Following on the map':'Follow on the map'}</button>`}${ntesA}<button class="btn" data-live="tk">Seats / fare</button></div><div id="trExtra"></div>${schedHTML(t)}${t.rrOnly?noKey:''}`;
   return`<div class="ctl"><button class="btn lbtn" data-live="tr"><span class="dot"></span>${c&&!c.est?'Refresh live status':'Live running status'}</button>${t.rrOnly?'':`<button class="btn" data-live="rr">Today's route</button>`}<button class="btn" data-live="coach">Coach layout</button><button class="btn" data-live="hist">Delay history</button><button class="btn" data-live="tk">Seats / fare</button></div><div id="trExtra"></div>${c&&c.html?c.html:schedHTML(t)}`}
@@ -770,6 +770,8 @@ $('stOut').addEventListener('click',e=>{if(e.target.closest('[data-soon]')&&curS
 // settings sheet (gear): key, saved data, sources and display options, out of the way of the map tools
 function settings(on){$('pbody').classList.toggle('setmode',on);$('pset').setAttribute('aria-expanded',on);if(on){$('panel').scrollTop=0;$('pbody').scrollTop=0}}
 $('pset').onclick=()=>{const on=!$('pbody').classList.contains('setmode');if(on&&$('pmin').getAttribute('aria-expanded')==='false')$('pmin').click();settings(on)};$('psetx').onclick=()=>settings(false);
+// in the Android app, official sites (NTES, Indian Railways, IRCTC) open inside the app, unchanged
+$('panel').addEventListener('click',e=>{const ia=e.target.closest('a.inapp');if(ia&&window.HelloAndroid&&HelloAndroid.open){e.preventDefault();HelloAndroid.open(ia.href);return}});
 $('panel').addEventListener('click',e=>{if(e.target.closest('.tolivecfg')){e.preventDefault();settings(true);const d=$('livecfg');d.open=true;$('rrkey').focus()}});
 function rrUI(){const k=rrKey();$('rrkey').value=k;let left='';try{left=localStorage.getItem('rail-rr-left')||''}catch(e){}$('rrmsg').textContent=k?`Key saved on this device${left?` · ${left} requests left this month`:''}.`:'No key yet: live buttons will ask for one.'}
 $('rrsave').onclick=()=>{const v=$('rrkey').value.trim();try{v?localStorage.setItem('rail-rr-key',v):localStorage.removeItem('rail-rr-key')}catch(e){}rrUI();if(curT&&!curT.rrOnly&&$('trLive'))$('trLive').innerHTML=liveTrHTML(curT);if(curS!=null&&$('stLive'))$('stLive').innerHTML=liveStHTML(S[curS]);feedUI()};rrUI();

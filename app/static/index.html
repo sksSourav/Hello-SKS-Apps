@@ -52,7 +52,7 @@ button,input,select{font:inherit;color:inherit}
   <div id="tip"></div>
   <div id="wxbar"><div id="wxinfo" aria-live="polite"></div>
     <div id="wxbtns" role="group" aria-label="Live weather layers"><button id="wx-wind" aria-pressed="false" title="Animated surface wind (10 m)">Wind</button><button id="wx-temp" aria-pressed="false" title="Air temperature (2 m)">Temp</button><button id="wx-rain" aria-pressed="false" title="Rain now">Rain</button><button id="wx-re" aria-label="Refresh weather" title="Refresh weather">⟳</button></div></div>
-  <div id="legend">Drag to pan · scroll or pinch to zoom · tap a station</div>
+  <div id="legend">Drag to pan · scroll or pinch to zoom · tap a station or train</div>
   <div id="attr">Tracks © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · <a href="#sources" id="odbl">ODbL</a></div>
   <div id="load"><div><span id="loadtxt">Loading timetable…</span><i><b id="loadbar"></b></i></div></div>
 </section>
@@ -311,7 +311,7 @@ function size(){dpr=Math.min(2,window.devicePixelRatio||1);Wd=wrap.clientWidth;H
 function fitBox(x0,y0,x1,y1,pad=24){const w=x1-x0,h=y1-y0;const k=Math.min((Wd-pad*2)/Math.max(w,.05),(Ht-pad*2)/Math.max(h,.05));V.k=Math.min(k,4000);V.ox=Wd/2-(x0+w/2)*V.k;V.oy=Ht/2-(y0+h/2)*V.k;draw()}
 const home=()=>fitBox(HOME.x0,HOME.y0,HOME.x1,HOME.y1,10);
 const sx=x=>x*V.k+V.ox,sy=y=>y*V.k+V.oy;
-let HL={trains:[],marks:[],single:false,part:false},raf=0,LABP=null;
+let HL={trains:[],marks:[],single:false,part:false},raf=0,LABP=null,RLAB=[];
 const ALWAYS=new Set(['BLGR']),PINC='#d4007a';let PINS=new Set(),pinMode=false;
 const homeK=()=>Math.min((Wd-20)/(HOME.x1-HOME.x0),(Ht-20)/(HOME.y1-HOME.y0));
 const PAL=['#0a5cff','#e6261f','#00a05a','#ff8a00','#8a3ffc','#0099b0','#d4007a','#6b7a00'];
@@ -384,7 +384,7 @@ function renderFull(){
   const hit=(x0,y0,x1,y1)=>{for(const q of placed)if(x0<q[2]&&x1>q[0]&&y0<q[3]&&y1>q[1])return true;return false};
 
   // beside the selected train's track: number and name on one side, a small train with its coaches on the other
-  LABP=null;
+  LABP=null;RLAB=[];
   if(HL.single&&curT){const t=curT,m=[];
     if(HL.rr){const r=HL.rr;if(r.geo&&r.geo.length>3)for(let k=0;k<r.geo.length;k+=2)m.push(r.geo[k],r.geo[k+1]);else for(const st of r.stops)if(st.x!=null)m.push(st.x,st.y)}
     else if(HL.trains[0]){const T0=HL.trains[0].t;for(let j=0;j<T0.k-1;j++){const A=S[T0.f[j*4]],B=S[T0.f[j*4+4]];if(A.x==null||B.x==null)continue;const f=hop(A.i,B.i);for(let q=0;q<f.length;q+=2)m.push(f[q],f[q+1])}}
@@ -471,7 +471,7 @@ function renderFull(){
           for(const side of[-1,1]){const off=side*(LW/2+1.5+hh),c0=mx+nx*off,c1=my+ny*off;
             const ex=Math.abs(Math.cos(a))*w/2+Math.abs(Math.sin(a))*hh,ey=Math.abs(Math.sin(a))*w/2+Math.abs(Math.cos(a))*hh;
             if(hit(c0-ex,c1-ey,c0+ex,c1+ey))continue;if(crosses(c0,c1,a,w/2,hh,ti))continue;
-            placed.push([c0-ex,c1-ey,c0+ex,c1+ey]);
+            placed.push([c0-ex,c1-ey,c0+ex,c1+ey]);RLAB.push([c0,c1,a,w/2+3,hh+3,t]);
             cx.save();cx.translate(c0,c1);cx.rotate(a);cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
             cx.lineWidth=3;cx.strokeStyle=C.bg;cx.strokeText(txt,0,.5);cx.fillStyle=cols[ti];cx.fillText(txt,0,.5);cx.restore();shown++;break done}}}})}
   // station labels
@@ -491,12 +491,29 @@ cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)){hover(e);return}co
   gesture();if(P.size===1){V.ox+=e.clientX-p.x;V.oy+=e.clientY-p.y;moved+=Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y);draw()}
   else if(P.size===2){const[a,b]=[...P.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const r=cv.getBoundingClientRect();if(lastD)zoomAt(d/lastD,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);lastD=d;moved=99}});
 const up=e=>{P.delete(e.pointerId);if(P.size<2)lastD=0;if(!P.size)cv.classList.remove('drag')};
-cv.addEventListener('pointerup',e=>{up(e);if(moved<6){const s=nearest(e);if(s){if(pinMode)togglePin(s.i);else pickStation(s.i)}else wxTip(e,true)}});
+// tapping a train on the map (its marker, name, small train picture or route line) opens it in the Train tab
+const HITCX=document.createElement('canvas').getContext('2d');
+function segD(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let u=L?((px-ax)*dx+(py-ay)*dy)/L:0;u=u<0?0:u>1?1:u;const qx=ax+u*dx-px,qy=ay+u*dy-py;return qx*qx+qy*qy}
+function trainHit(e,lineToo){if(!ready)return null;const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  for(const[n,c]of LIVE.tr){const q=c.pos;if(q&&c.tr&&Math.hypot(sx(q.x)-mx,sy(q.y)-my)<16)return c.tr}
+  if(LABP&&curT&&HITCX.isPointInPath(LABP,mx,my))return curT;
+  for(const[c0,c1,a,hw,hh,t]of RLAB){const dx=mx-c0,dy=my-c1,u=dx*Math.cos(a)+dy*Math.sin(a),v=-dx*Math.sin(a)+dy*Math.cos(a);if(Math.abs(u)<=hw&&Math.abs(v)<=hh)return t}
+  if(!lineToo)return null;let best=null,bd=10*10;
+  const test=(f,t)=>{for(let q=0;q+3<f.length;q+=2){const d=segD(mx,my,sx(f[q]),sy(f[q+1]),sx(f[q+2]),sy(f[q+3]));if(d<bd){bd=d;best=t}}};
+  if(HL.rr&&curT){const g=HL.rr.geo;if(g&&g.length>3)test(g,curT);else{const a=[];for(const st of HL.rr.stops)if(st.x!=null)a.push(st.x,st.y);test(a,curT)}}
+  for(const h of HL.trains){const t=h.t,a=HL.part?h.i:0,b=HL.part?h.j:t.k-1;for(let j=a;j<b;j++){const A=S[t.f[j*4]],B=S[t.f[j*4+4]];if(A.x==null||B.x==null)continue;test(hop(A.i,B.i),t)}}
+  return best&&{t:best,d:Math.sqrt(bd)}}
+function openTrain(t){tab('train');t.rrOnly?showRR(t):showTrain(t)}
+cv.addEventListener('pointerup',e=>{up(e);if(moved<6){if(pinMode){const s=nearest(e);if(s)togglePin(s.i);return}
+  const t0=trainHit(e,false);if(t0){openTrain(t0);return}
+  // a station dot wins when the tap is on it; a tap on the line between stations opens the train
+  const s=nearest(e),l=trainHit(e,true),r=cv.getBoundingClientRect(),ds=s?Math.hypot(sx(s.x)-(e.clientX-r.left),sy(s.y)-(e.clientY-r.top)):1e9;
+  if(l&&(ds>7&&l.d<ds)){openTrain(l.t);return}if(s){pickStation(s.i);return}wxTip(e,true)}});
 cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>$('tip').style.display='none');
 function nearest(e){if(!ready)return null;const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;const minCnt=V.k<40?60:V.k<80?25:V.k<160?8:V.k<350?2:0;let best=null,bd=14*14;
   const cand=HL.single&&HL.trains[0]?[...Array(HL.trains[0].t.k)].map((_,j)=>S[HL.trains[0].t.f[j*4]]):[];
   for(const s of cand.concat(S)){if(s.x==null||(s.cnt<minCnt&&!cand.includes(s)))continue;const dx=sx(s.x)-mx,dy=sy(s.y)-my,d=dx*dx+dy*dy;if(d<bd){bd=d;best=s}}return best}
-function hover(e){const s=nearest(e),tip=$('tip');if(!s){if(!wxTip(e,false))tip.style.display='none';return}const r=wrap.getBoundingClientRect();tip.textContent=`${s.n} (${s.c}) · ${SI.off[s.i+1]-SI.off[s.i]} trains`;tip.style.display='block';tip.style.left=Math.min(e.clientX-r.left+12,r.width-200)+'px';tip.style.top=(e.clientY-r.top+12)+'px'}
+function hover(e){cv.style.cursor=trainHit(e,false)?'pointer':'';const s=nearest(e),tip=$('tip');if(!s){if(!wxTip(e,false))tip.style.display='none';return}const r=wrap.getBoundingClientRect();tip.textContent=`${s.n} (${s.c}) · ${SI.off[s.i+1]-SI.off[s.i]} trains`;tip.style.display='block';tip.style.left=Math.min(e.clientX-r.left+12,r.width-200)+'px';tip.style.top=(e.clientY-r.top+12)+'px'}
 function fitStations(list){const p=list.filter(s=>s&&s.x!=null);if(!p.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of p){x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)}const m=Math.max(.25,(x1-x0)*.08,(y1-y0)*.08);fitBox(x0-m,y0-m,x1+m,y1+m,30)}
 new ResizeObserver(size).observe(wrap);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();draw()});
@@ -508,7 +525,7 @@ function loadPins(){try{const a=JSON.parse(localStorage.getItem('rail-pins')||'[
 function renderPins(){const b=$('pins');b.innerHTML=PINS.size?'<span>Pinned</span>'+[...PINS].map(i=>`<span class="pc"><button data-go="${i}">${esc(S[i].n)}</button><button data-un="${i}" aria-label="Unpin ${esc(S[i].n)}">×</button></span>`).join(''):'<span>No pinned stations yet. Use the pin button on the map or on a station.</span>'}
 function togglePin(i){PINS.has(i)?PINS.delete(i):PINS.add(i);savePins();renderPins();if(curS===i&&$('p-station').classList.contains('on'))showStation(i);draw()}
 $('pins').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),u=e.target.closest('[data-un]');if(u)togglePin(+u.dataset.un);else if(g){pickStation(+g.dataset.go)}});
-$('pinmode').onclick=()=>{pinMode=!pinMode;$('pinmode').setAttribute('aria-pressed',pinMode);$('legend').textContent=pinMode?'Pin mode: tap stations to pin or unpin':'Drag to pan · scroll or pinch to zoom · tap a station'};
+$('pinmode').onclick=()=>{pinMode=!pinMode;$('pinmode').setAttribute('aria-pressed',pinMode);$('legend').textContent=pinMode?'Pin mode: tap stations to pin or unpin':'Drag to pan · scroll or pinch to zoom · tap a station or train'};
 
 // ---------- autocomplete ----------
 function ac(input,find,label,pick){const box=input.parentElement.querySelector('.sug');let items=[],a=-1;

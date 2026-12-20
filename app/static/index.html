@@ -120,7 +120,7 @@ label{font-size:14px;font-weight:600;color:var(--mut);display:block;margin-botto
 .live .lbtn{display:inline-flex;align-items:center;gap:8px;align-self:start}
 .live .dot{width:9px;height:9px;border-radius:50%;background:#e6261f;box-shadow:0 0 0 3px color-mix(in srgb,#e6261f 25%,transparent)}
 .lcard{border:1px solid color-mix(in srgb,#ff8a00 45%,var(--bd));background:color-mix(in srgb,#ff8a00 7%,var(--bg));border-radius:12px;padding:9px 11px;font-size:14px}
-.bookb{background:#0A5CFF;color:#fff;border-color:#0A5CFF}
+body.nokey .needkey{display:none!important}
 .lcard.est{border-color:color-mix(in srgb,#5b6b85 45%,var(--bd));background:color-mix(in srgb,#5b6b85 7%,var(--bg))}
 .lcard .big{font-size:16px;font-weight:700}.lcard .late{color:#d93a00;font-weight:700}.lcard .ontime{color:var(--ok);font-weight:700}
 .lcard table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}.lcard td{padding:4px 2px;border-top:1px solid var(--bd);vertical-align:top}.lcard td.r{text-align:right;white-space:nowrap}
@@ -130,7 +130,6 @@ label{font-size:14px;font-weight:600;color:var(--mut);display:block;margin-botto
 @media (prefers-color-scheme:dark){.rake .ac1,.rake .ac2,.rake .ac3,.rake .sl,.rake .gn{background:#2a313c}}
 .cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:6px}.cal div{border:1px solid var(--bd);border-radius:8px;padding:5px 7px;font-size:12px}.cal .ok{border-color:var(--ok)}.cal .wl{border-color:#d93a00}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.pax{display:grid;grid-template-columns:1fr 60px 40px;gap:6px;border:1px solid var(--bd);border-radius:10px;padding:6px;margin-top:6px}.pax .in{min-height:38px}.pax .pr{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pax .pr select{min-width:0;padding:4px 6px}.pax>button{padding:0}
 .ctl select{min-height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);padding:4px 10px;font-size:15px}
 </style>
 <section id="panel">
@@ -143,16 +142,16 @@ label{font-size:14px;font-weight:600;color:var(--mut);display:block;margin-botto
     <p style="margin:6px 0">Live train position, delay and station boards come from <a href="https://railradar.in/docs/quickstart" target="_blank" rel="noopener">RailRadar</a>. It needs your own free API key (500 requests a month): sign in at <a href="https://railradar.in/developers" target="_blank" rel="noopener">railradar.in/developers</a>, add your mobile number, copy the key that starts with <code>rg_</code> and paste it here. The key stays on this device.</p>
     <div class="ctl"><input class="in" id="rrkey" placeholder="rg_…" autocomplete="off" spellcheck="false" style="flex:1"><button class="btn" id="rrsave">Save</button></div>
     <p class="sum" id="rrmsg" style="font-size:13px;margin-top:4px"></p>
-    <div class="ctl" style="margin-top:6px"><button class="btn" id="catbtn">Update train list from RailRadar</button></div>
-    <p class="sum" id="catmsg" style="font-size:13px;margin-top:4px">Adds trains newer than the 2017 timetable to the search and full train names (1 request).</p>
+    <div class="ctl needkey" style="margin-top:6px"><button class="btn" id="catbtn">Update train list from RailRadar</button></div>
+    <p class="sum needkey" id="catmsg" style="font-size:13px;margin-top:4px">Adds trains newer than the 2017 timetable to the search and full train names (1 request).</p>
   </details>
-  <details class="note" id="dbbox"><summary>Saved live data on this device</summary>
+  <details class="note needkey" id="dbbox"><summary>Saved live data on this device</summary>
     <p class="sum" id="dbmsg" style="font-size:13px;margin:6px 0"></p>
     <div class="ctl"><button class="btn" id="dbExport">Download as JSON</button><button class="btn" id="dbClear">Delete saved data</button></div>
   </details>
   <details class="note" id="sources"><summary>Data sources and licences</summary>
     <ul>
-      <li><b>Timetable:</b> Indian Railways timetable as of December 2017 (file Train_details_22122017.csv: 11,112 trains, 186,000 stops). It has no days of the week, and times may have changed since 2017, so check NTES or IRCTC before travelling.</li>
+      <li><b>Timetable:</b> Indian Railways timetable as of December 2017 (file Train_details_22122017.csv: 11,112 trains, 186,000 stops). It has no days of the week, and times may have changed since 2017, so check NTES before travelling.</li>
       <li><b>Station positions:</b> <a href="https://github.com/datameet/railways">datameet/railways</a>, CC0. Some positions are estimated along the route; a few are missing.</li>
       <li><b>State borders:</b> <a href="https://github.com/udit-001/india-maps-data">india-maps-data</a> by udit-001.</li>
       <li id="osmsrc" hidden><b>Track shapes:</b> contains information from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, © OpenStreetMap contributors, made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>. The derived track data is free to download under the same licence: <a id="osmdl" href="api/download/osm-tracks.geojson">track shapes (GeoJSON)</a>. Where no track match was found, routes are straight lines between stops.</li>
@@ -163,14 +162,14 @@ label{font-size:14px;font-weight:600;color:var(--mut);display:block;margin-botto
   </details>
   </div>
   <div id="pins" aria-live="polite"></div>
-  <div id="livelist" class="pinsl" aria-live="polite"></div>
-  <div id="livefeed" aria-live="polite"></div>
+  <div id="livelist" class="pinsl needkey" aria-live="polite"></div>
+  <div id="livefeed" class="needkey" aria-live="polite"></div>
 
   <div class="tabs" role="tablist">
     <button role="tab" id="t-train" aria-selected="true">Train</button>
     <button role="tab" id="t-station" aria-selected="false">Station</button>
     <button role="tab" id="t-journey" aria-selected="false">Journey</button>
-    <button role="tab" id="t-tickets" aria-selected="false">PNR</button>
+    <button role="tab" id="t-tickets" class="needkey" aria-selected="false">PNR</button>
   </div>
 
   <div class="pane on" id="p-train">
@@ -200,31 +199,12 @@ label{font-size:14px;font-weight:600;color:var(--mut);display:block;margin-botto
     <div id="jOut"><p class="empty">Pick a start and an end station to find trains between them.</p></div>
   </div>
 
-  <div class="pane" id="p-book">
-    <div class="ctl" style="margin-bottom:6px"><button class="btn" id="bkBack">← Train</button><b id="bkTitle" style="font-size:16px"></b></div>
-    <label style="margin-top:6px">Journey</label>
-    <div class="row"><input class="in" id="tkTrain" placeholder="Train no." autocomplete="off"><input class="in" id="tkDate" type="date"></div>
-    <div class="row"><input class="in" id="tkFrom" placeholder="From code (NDLS)" autocomplete="off" style="text-transform:uppercase"><input class="in" id="tkTo" placeholder="To code (MMCT)" autocomplete="off" style="text-transform:uppercase"></div>
-    <div class="row"><select class="in" id="tkClass"><option>SL</option><option>3A</option><option>2A</option><option>1A</option><option>3E</option><option>CC</option><option>EC</option><option>2S</option><option>EA</option><option>FC</option></select>
-      <select class="in" id="tkQuota"><option value="GN">General</option><option value="TQ">Tatkal</option><option value="PT">Premium Tatkal</option><option value="LD">Ladies</option><option value="SS">Senior / lower berth</option></select></div>
-    <div class="ctl"><button class="btn" id="seatBtn">Seat availability</button><button class="btn" id="fareBtn">Fare</button></div>
-    <div id="tkOut"></div>
-    <div id="bookbox" style="margin-top:10px"><label>Passengers</label>
-      <p class="sum" style="font-size:13px;margin:6px 0">Opens IRCTC and fills in the train search (stations, date, class and quota above) and your passengers. You log in, solve the captcha, check everything and pay yourself. Your IRCTC password is never asked for or stored; passengers are kept on this device only.</p>
-      <div id="paxList"></div>
-      <div class="ctl" style="margin-top:6px"><button class="btn" id="paxAdd">+ Passenger</button><input class="in" id="bkMobile" inputmode="numeric" maxlength="10" placeholder="Mobile (optional)" autocomplete="off" style="flex:1;min-width:120px"></div>
-      <div class="ctl" style="margin-top:6px"><button class="btn lbtn" id="bkOpen" style="background:#0A5CFF;color:#fff;border-color:#0A5CFF">Book on IRCTC</button></div>
-      <div id="bkOut" style="margin-top:6px"></div>
-    </div>
-    <p class="sum" style="font-size:13px;margin-top:6px">Check seats and fares on IRCTC before you pay.</p>
-  </div>
-
   <div class="pane" id="p-tickets">
     <div class="ac"><label for="pnrIn">PNR status</label><div class="ctl"><input class="in" id="pnrIn" inputmode="numeric" maxlength="10" placeholder="10-digit PNR" autocomplete="off" style="flex:1"><button class="btn" id="pnrBtn">Check</button></div></div>
     <div id="pnrOut"></div>
 
   </div>
-  <details class="note" id="excbox"><summary>Cancelled and diverted today</summary>
+  <details class="note needkey" id="excbox"><summary>Cancelled and diverted today</summary>
     <button class="btn" id="excbtn" style="margin-top:6px">Check now</button><div id="excOut" style="margin-top:6px"></div>
   </details>
 </div>
@@ -546,7 +526,7 @@ const trLab=t=>t.rrOnly?`<span><b>${esc(t.n)}</b> ${esc(t.nm)}</span><small>${es
 
 // ---------- tabs ----------
 const tabs=['train','station','journey','tickets'];
-function tab(n){$('p-book').classList.remove('on');for(const k of tabs){$('t-'+k).setAttribute('aria-selected',k===n);$('p-'+k).classList.toggle('on',k===n)}try{localStorage.setItem('rail-tab',n)}catch(e){}}
+function tab(n){if(n==='tickets'&&!rrKey())n='train';for(const k of tabs){$('t-'+k).setAttribute('aria-selected',k===n);$('p-'+k).classList.toggle('on',k===n)}try{localStorage.setItem('rail-tab',n)}catch(e){}}
 for(const k of tabs)$('t-'+k).onclick=()=>{tab(k);refresh(k)};
 const card=(t,body)=>`<button class="tr" data-t="${t.i}"><div class="t"><span class="n">${esc(t.n)}</span><span class="nm">${esc(t.nm)}</span></div>${body}</button>`;
 
@@ -607,7 +587,7 @@ function journey(){const out=$('jOut');
   const so=$('jsort').value;res.sort(so==='dur'?(p,q)=>p.dur-q.dur:so==='near'?(p,q)=>p.sc-q.sc||p.dep-q.dep:(p,q)=>p.dep-q.dep);
   const direct=res.filter(x=>x.sc===0).length,A=S[jA],B=S[jB];
   const tag=(si,d)=>si===jA||si===jB?'':` <span class="chip">${Math.round(d)} km away</span>`;
-  out.innerHTML=`<div class="live"><button class="btn lbtn" id="jLiveBtn"><span class="dot"></span>Live trains today</button><div id="jLive"></div></div><p class="sum"><b>${res.length}</b> trains found${r?`, <b>${direct}</b> direct between the exact stations`:''}. ${A.x!=null&&B.x!=null?`${esc(A.n)} → ${esc(B.n)} is ~${Math.round(hk(A,B))} km straight-line.`:''}</p>
+  out.innerHTML=`<div class="live needkey"><button class="btn lbtn" id="jLiveBtn"><span class="dot"></span>Live trains today</button><div id="jLive"></div></div><p class="sum"><b>${res.length}</b> trains found${r?`, <b>${direct}</b> direct between the exact stations`:''}. ${A.x!=null&&B.x!=null?`${esc(A.n)} → ${esc(B.n)} is ~${Math.round(hk(A,B))} km straight-line.`:''}</p>
   <div class="list" style="margin-top:8px">${res.length?res.slice(0,jShow).map(x=>{const t=x.t,f=S[t.f[x.i*4]],g=S[t.f[x.j*4]];
     return card(t,`<div class="tm"><span><b>${fm(x.dep)}</b> ${esc(f.n)}${tag(f.i,x.da)}</span><span>→ <b>${fm(t.f[x.j*4+1])}</b> ${esc(g.n)}${tag(g.i,x.db)}</span></div>
      <div class="sub">${dur(x.dur)} · ${x.km} km · ${x.j-x.i-1} stops between · full run ${esc(trEnds(t))}</div>`)}).join('')+(res.length>jShow?`<button class="btn more" id="jmore">Show more (${res.length-jShow} left)</button>`:''):`<p class="empty">No trains found. Try a wider radius or bigger stations nearby.</p>`}</div>`;
@@ -738,7 +718,6 @@ async function rr(path){const k=rrKey();if(!k)throw Object.assign(new Error('nok
   return j.data}
 const noKey='<p class="sum" style="font-size:14px">Live delays need a free key: add it in <a href="#" class="tolivecfg">Settings</a>. Without one, the map shows where trains should be by the timetable.</p>';
 const noKeyPnr='<p class="sum" style="font-size:14px">Check this PNR on <a class="inapp" href="https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html?locale=en" target="_blank" rel="noopener">Indian Railways</a>, or add a free key in <a href="#" class="tolivecfg">Settings</a> to see it here.</p>';
-const noKeyTk='<p class="sum" style="font-size:14px">Check seats and fares on <a class="inapp" href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener">IRCTC</a> (the form below fills it in for you), or add a free key in <a href="#" class="tolivecfg">Settings</a> to see them here.</p>';
 // where a train should be now if it runs to time, from the timetable alone (no key, no network)
 const nowIST=()=>{const d=new Date(Date.now()+330*60e3);return d.getUTCHours()*60+d.getUTCMinutes()};
 function schedPos(t){if(!t||!t.abs||t.rrOnly)return null;const k=t.k,A=t.abs,end=A[(k-1)*2],m=nowIST();
@@ -753,13 +732,22 @@ function schedHTML(t){const p=schedPos(t);if(!p)return'';const note='<div class=
   return`<div class="lcard est"><div class="big">${p.state==='at'?'Should be at '+esc(p.at.n):'Between '+esc(p.at.n)+' and '+esc(p.next.n)}</div><div>${p.next?`Next ${esc(p.next.n)} in ${dur(p.eta)}`:'At the last stop'} · ${p.d?`left ${p.d===1?'yesterday':p.d+' days ago'}`:'left today'}</div>${note}</div>`}
 function schedMark(t){const p=schedPos(t);return p&&p.state!=='off'&&p.x!=null?{x:p.x,y:p.y,est:1,label:`${t.n} · timetable`}:null}
 function schedSum(t){const p=schedPos(t)||{state:'off'};return{n:t.n,nm:t.nm||'',dl:null,at:p.at?p.at.n:'',st:p.state==='at'?'should be at':p.state==='between'?'should have left':'not running now',nx:p.next?p.next.n:'',kmh:null}}
-const ntesA='<a class="btn inapp" href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Live status on NTES ↗</a>';
+const ntesA='<button class="btn" data-ntes>Live status on NTES</button>';
+// NTES (official, with its own captcha) in a popup over the map: the app types the train number into NTES's form, the person
+// solves the captcha and reads the status there. Nothing is read back from NTES and nothing is submitted for them.
+const NTES='https://enquiry.indianrail.gov.in/mntes/';
+function toast(m){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90vw;background:#222;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;z-index:99';document.body.appendChild(e)}e.textContent=m;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,6000)}
+function ntes(t){const n=String(t.n||'').replace(/^0+(?=\d{5})/,''),d=istDate(),nm=t.nm||'';
+  if(window.HelloAndroid&&HelloAndroid.ntes){HelloAndroid.ntes(n,nm,d);return}
+  try{navigator.clipboard&&navigator.clipboard.writeText(n)}catch(e){}
+  const w=window.open(NTES,'ntes','popup,width=440,height=780');if(!w)location.href=NTES;
+  toast(`Train ${n} copied. Paste it into NTES, solve the captcha and see the status there.`)}
 function liveTrHTML(t){const c=LIVE.tr.get(t.n);LIVEPOS=c&&c.pos||null;
-  if(!rrKey())return`<div class="ctl">${t.rrOnly?'':`<button class="btn lbtn" data-live="follow"><span class="dot"></span>${c?'Following on the map':'Follow on the map'}</button>`}${ntesA}<button class="btn bookb" data-live="tk">Book</button></div><div id="trExtra"></div>${schedHTML(t)}${t.rrOnly?noKey:''}`;
-  return`<div class="ctl"><button class="btn lbtn" data-live="tr"><span class="dot"></span>${c&&!c.est?'Refresh live status':'Live running status'}</button>${t.rrOnly?'':`<button class="btn" data-live="rr">Today's route</button>`}<button class="btn" data-live="coach">Coach layout</button><button class="btn" data-live="hist">Delay history</button><button class="btn bookb" data-live="tk">Book</button></div><div id="trExtra"></div>${c&&c.html?c.html:schedHTML(t)}`}
+  if(!rrKey())return`<div class="ctl">${ntesA}</div><div id="trExtra"></div>${schedHTML(t)}`;
+  return`<div class="ctl"><button class="btn lbtn" data-live="tr"><span class="dot"></span>${c&&!c.est?'Refresh live status':'Live running status'}</button>${t.rrOnly?'':`<button class="btn" data-live="rr">Today's route</button>`}<button class="btn" data-live="coach">Coach layout</button><button class="btn" data-live="hist">Delay history</button>${ntesA}</div><div id="trExtra"></div>${c&&c.html?c.html:schedHTML(t)}`}
 function followSched(t){const c=LIVE.tr.get(t.n);LIVE.tr.set(t.n,{html:'',pos:schedMark(t),t:Date.now(),tr:t,est:1,sum:c&&c.sum});feedNote(schedSum(t));liveList();draw()}
 
-function liveStHTML(s){const c=LIVE.st.get(s.c);if(!rrKey())return`<div class="ctl"><button class="btn lbtn" data-soon><span class="dot"></span>Due in the next 2 hours</button>${ntesA}</div>`;return`<div class="ctl"><button class="btn lbtn" data-live="st"><span class="dot"></span>${c?'Refresh live board':'Live arrivals and departures'}</button><button class="btn" data-live="sttt">Current timetable</button></div>${c?c.html:''}`}
+function liveStHTML(s){const c=LIVE.st.get(s.c);if(!rrKey())return`<div class="ctl"><button class="btn lbtn" data-soon><span class="dot"></span>Due in the next 2 hours</button></div>`;return`<div class="ctl"><button class="btn lbtn" data-live="st"><span class="dot"></span>${c?'Refresh live board':'Live arrivals and departures'}</button><button class="btn" data-live="sttt">Current timetable</button></div>${c?c.html:''}`}
 function stIdx(code){const i=CODE[String(code||'').toUpperCase()];return i==null?null:i}
 async function liveTrain(t){const box=$('trLive');if(!box)return;box.querySelector('.lbtn').disabled=true;box.insertAdjacentHTML('beforeend','<p class="sum" data-tmp>Loading…</p>');
   let html,pos=null;
@@ -788,15 +776,15 @@ async function liveStation(si){const s=S[si],box=$('stLive');if(!box)return;box.
     LIVE.st.set(s.c,{html})}
   catch(e){html=e.nokey?noKey:`<p class="lerr">${esc(e.message)}</p>`}
   if(curS===si)box.innerHTML=liveStHTML(s).replace(/(<\/div>)[\s\S]*$/,'$1')+html}
-$('trainOut').addEventListener('click',e=>{if(e.target.closest('[data-live="follow"]')&&curT){e.stopPropagation();followSched(curT);showTrain(curT)}else if(e.target.closest('[data-live="tr"]')&&curT){e.stopPropagation();liveTrain(curT)}else if(e.target.closest('[data-live="rr"]')&&curT){e.stopPropagation();showRR(curT)}else if(e.target.closest('[data-local]')&&curT){e.stopPropagation();showTrain(curT)}else if(e.target.closest('[data-live="coach"]')&&curT){e.stopPropagation();coaches(curT)}else if(e.target.closest('[data-live="hist"]')&&curT){e.stopPropagation();history(curT)}else if(e.target.closest('[data-live="tk"]')&&curT){e.stopPropagation();toTickets(curT)}});
+$('trainOut').addEventListener('click',e=>{if(e.target.closest('[data-live="follow"]')&&curT){e.stopPropagation();followSched(curT);showTrain(curT)}else if(e.target.closest('[data-live="tr"]')&&curT){e.stopPropagation();liveTrain(curT)}else if(e.target.closest('[data-live="rr"]')&&curT){e.stopPropagation();showRR(curT)}else if(e.target.closest('[data-local]')&&curT){e.stopPropagation();showTrain(curT)}else if(e.target.closest('[data-live="coach"]')&&curT){e.stopPropagation();coaches(curT)}else if(e.target.closest('[data-live="hist"]')&&curT){e.stopPropagation();history(curT)}else if(e.target.closest('[data-ntes]')&&curT){e.stopPropagation();ntes(curT)}});
 $('stOut').addEventListener('click',e=>{if(e.target.closest('[data-soon]')&&curS!=null){e.stopPropagation();stFilter='soon';showStation(curS);return}if(e.target.closest('[data-live="st"]')&&curS!=null){e.stopPropagation();liveStation(curS);return}if(e.target.closest('[data-live="sttt"]')&&curS!=null){e.stopPropagation();stTimetable(curS);return}const r=e.target.closest('tr[data-tn]');if(r){e.stopPropagation();tab('train');showTrain(T[+r.dataset.tn])}},true);
 // settings sheet (gear): key, saved data, sources and display options, out of the way of the map tools
 function settings(on){$('pbody').classList.toggle('setmode',on);$('pset').setAttribute('aria-expanded',on);if(on){$('panel').scrollTop=0;$('pbody').scrollTop=0}}
 $('pset').onclick=()=>{const on=!$('pbody').classList.contains('setmode');if(on&&$('pmin').getAttribute('aria-expanded')==='false')$('pmin').click();settings(on)};$('psetx').onclick=()=>settings(false);
-// in the Android app, official sites (NTES, Indian Railways, IRCTC) open inside the app, unchanged
+// in the Android app, official sites (NTES, Indian Railways) open inside the app, unchanged
 $('panel').addEventListener('click',e=>{const ia=e.target.closest('a.inapp');if(ia&&window.HelloAndroid&&HelloAndroid.open){e.preventDefault();HelloAndroid.open(ia.href);return}});
 $('panel').addEventListener('click',e=>{if(e.target.closest('.tolivecfg')){e.preventDefault();settings(true);const d=$('livecfg');d.open=true;$('rrkey').focus()}});
-function rrUI(){const k=rrKey();$('rrkey').value=k;let left='';try{left=localStorage.getItem('rail-rr-left')||''}catch(e){}$('rrmsg').textContent=k?`Key saved on this device${left?` · ${left} requests left this month`:''}.`:'No key yet: live buttons will ask for one.'}
+function rrUI(){const k=rrKey();document.body.classList.toggle('nokey',!k);if(!k&&$('t-tickets').getAttribute('aria-selected')==='true')tab('train');$('rrkey').value=k;let left='';try{left=localStorage.getItem('rail-rr-left')||''}catch(e){}$('rrmsg').textContent=k?`Key saved on this device${left?` · ${left} requests left this month`:''}.`:'No key yet: live buttons will ask for one.'}
 $('rrsave').onclick=()=>{const v=$('rrkey').value.trim();try{v?localStorage.setItem('rail-rr-key',v):localStorage.removeItem('rail-rr-key')}catch(e){}rrUI();if(curT&&!curT.rrOnly&&$('trLive'))$('trLive').innerHTML=liveTrHTML(curT);if(curS!=null&&$('stLive'))$('stLive').innerHTML=liveStHTML(S[curS]);feedUI()};rrUI();
 
 // ---------- RailRadar: current trains, today's routes and track, journeys, disruptions ----------
@@ -947,90 +935,7 @@ async function savedPnrs(){const L=(await dbAll('pnr')).sort((a,b)=>b.t-a.t).sli
 $('pnrBtn').onclick=()=>pnr(true);$('pnrIn').addEventListener('keydown',e=>{if(e.key==='Enter')pnr(true)});
 $('pnrOut').addEventListener('click',async e=>{const a=e.target.closest('[data-pnr]');if(a){e.preventDefault();$('pnrIn').value=a.dataset.pnr;const d=await dbGet('pnr',a.dataset.pnr);if(d){$('pnrOut').innerHTML=pnrHTML(d,await dbGet('pnrpred',a.dataset.pnr));savedPnrs()}return}
   if(e.target.id==='pnrPred'){const v=$('pnrIn').value.replace(/\D/g,'');try{const pr=await rr(`/pnr/${v}/prediction`);await dbPut('pnrpred',v,pr);$('pnrOut').innerHTML=pnrHTML(await dbGet('pnr',v),pr);savedPnrs()}catch(er){e.target.insertAdjacentHTML('afterend',`<p class="lerr">${esc(er.message)}</p>`)}}});
-// tickets: seats and fare
-function tkParams(){const n=$('tkTrain').value.trim(),f=$('tkFrom').value.trim().toUpperCase(),t=$('tkTo').value.trim().toUpperCase(),d=$('tkDate').value,c=$('tkClass').value,q=$('tkQuota').value;
-  if(!n||!f||!t||!d)throw new Error('Fill in the train number, from and to station codes, and the date.');return{n,f,t,d,c,q,id:[n,f,t,d,c,q].join('/'),qs:`source=${encodeURIComponent(f)}&destination=${encodeURIComponent(t)}&journeyDate=${d}&classCode=${c}&quotaCode=${q}`}}
-async function seats(){const out=$('tkOut');let p;try{p=tkParams()}catch(e){out.innerHTML=`<p class="lerr">${esc(e.message)}</p>`;return}out.innerHTML='<p class="sum">Checking seats…</p>';
-  try{const d=await rrc('seats',p.id,`/trains/${encodeURIComponent(p.n)}/seats?${p.qs}`,30*60e3);
-    out.innerHTML=`<div class="lcard"><div class="big">${esc(d.trainNumber||p.n)} ${esc(d.trainName||'')} · ${esc(p.c)} ${esc(p.q)}</div><div class="sub" style="color:var(--mut);font-size:13px">${esc(p.f)} → ${esc(p.t)} · ${ageTxt(d._t)}</div>
-      <div class="cal">${(d.calendar||[]).map(x=>`<div class="${x.isAvailable?'ok':'wl'}"><b>${esc(x.date||x.rawDate||'')}</b><br>${esc(x.status||'')}</div>`).join('')}</div></div>`}
-  catch(e){out.innerHTML=e.nokey?noKeyTk:`<p class="lerr">${esc(e.message)}</p>`}}
-async function fare(){const out=$('tkOut');let p;try{p=tkParams()}catch(e){out.innerHTML=`<p class="lerr">${esc(e.message)}</p>`;return}out.innerHTML='<p class="sum">Getting the fare…</p>';
-  try{const d=await rrc('fare',p.id,`/trains/${encodeURIComponent(p.n)}/fare?${p.qs}`,24*36e5),b=d.breakdown||{};const lab={baseFare:'Base fare',reservationCharge:'Reservation',superfastCharge:'Superfast',otherCharge:'Other',tatkalFare:'Tatkal',goodsServiceTax:'GST',cateringCharge:'Catering',dynamicFare:'Dynamic fare'};
-    out.innerHTML=`<div class="lcard"><div class="big">₹${esc(b.totalFare??'—')} · ${esc(p.c)} ${esc(p.q)}</div><div class="sub" style="color:var(--mut);font-size:13px">${esc(d.trainNumber||p.n)} ${esc(d.trainName||'')} · ${esc(p.f)} → ${esc(p.t)}${d.distance?` · ${esc(d.distance)} km`:''} · ${ageTxt(d._t)}</div>
-      <table>${Object.entries(lab).filter(([k])=>b[k]!=null&&+b[k]!==0).map(([k,l])=>`<tr><td>${l}</td><td class="r">₹${esc(b[k])}</td></tr>`).join('')}</table></div>`}
-  catch(e){out.innerHTML=e.nokey?noKeyTk:`<p class="lerr">${esc(e.message)}</p>`}}
-$('seatBtn').onclick=seats;$('fareBtn').onclick=fare;
 $('t-tickets').addEventListener('click',()=>{tab('tickets');savedPnrs()});
-{const d=new Date(Date.now()+330*60000+864e5);$('tkDate').value=d.toISOString().slice(0,10)}
-// ---------- book on IRCTC: a form-filler, not a booking bot ----------
-// irctcFill runs on irctc.co.in (in the app's IRCTC screen, or as a bookmarklet in a browser). It only types into the
-// train search and passenger forms, like a person would; it never touches the login, captcha, payment or any button
-// that submits a form. The person checks the page and continues.
-function irctcFill(D){
-  const q=(s,r)=>(r||document).querySelector(s),qa=(s,r)=>[...(r||document).querySelectorAll(s)],sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  const vis=el=>!!(el&&el.offsetParent!==null);
-  const setVal=(el,v)=>{const pr=el.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(pr,'value').set.call(el,v);
-    el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
-  const norm=t=>String(t||'').replace(/\s+/g,' ').trim().toLowerCase();
-  const pickSel=(sel,label)=>{if(!sel||!label)return false;const L=norm(label);const o=[...sel.options].find(o=>norm(o.text)===L||norm(o.value)===L)||[...sel.options].find(o=>norm(o.text).includes(L));if(o){setVal(sel,o.value);sel.dispatchEvent(new Event('blur',{bubbles:true}));return true}return false};
-  const toast=m=>{let t=document.getElementById('hello-fill-toast');if(!t){t=document.createElement('div');t.id='hello-fill-toast';t.style.cssText='position:fixed;left:12px;right:12px;bottom:16px;z-index:2147483647;background:#1b1b1f;color:#fff;font:15px/1.35 system-ui,sans-serif;padding:12px 14px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.4)';document.body.appendChild(t)}t.textContent=m;clearTimeout(t._h);t._h=setTimeout(()=>t.remove(),10000)};
-  async function typeIn(inp,text){inp.focus();setVal(inp,'');for(const ch of String(text)){setVal(inp,inp.value+ch);inp.dispatchEvent(new KeyboardEvent('keyup',{bubbles:true,key:ch}));await sleep(45)}}
-  async function station(boxSel,code){const inp=q(boxSel+' input');if(!inp||!code)return false;await typeIn(inp,code);
-    for(let i=0;i<15;i++){await sleep(200);const li=qa('.ui-autocomplete-panel li,.p-autocomplete-panel li,.ui-autocomplete-items li,[role=listbox] [role=option]').filter(vis);
-      if(li.length){const c=code.toUpperCase(),hit=li.find(x=>new RegExp('[-(\\s]'+c+'[)\\s]|-\\s*'+c+'$').test(x.textContent.toUpperCase()))||li[0];hit.click();await sleep(250);return true}}
-    return false}
-  async function dropdown(id,want){const dd=q('#'+id+' .ui-dropdown')||q('#'+id+' .p-dropdown')||q('#'+id+' [role=combobox]')||q('#'+id);if(!dd||!want)return false;dd.click();await sleep(350);
-    const items=qa('li.ui-dropdown-item,li.p-dropdown-item,.ui-dropdown-items li,[role=listbox] [role=option]').filter(vis);const W=want.map(norm);
-    const it=items.find(li=>W.includes(norm(li.textContent)))||items.find(li=>W.some(w=>norm(li.textContent).includes(w)));
-    if(it){it.click();await sleep(250);return true}document.body.click();return false}
-  async function search(){const done=[];
-    if(await station('#origin',D.from))done.push('from');if(await station('#destination',D.to))done.push('to');
-    const di=q('#jDate input');if(di&&D.date){const [y,m,d]=D.date.split('-');await typeIn(di,`${d}/${m}/${y}`);di.dispatchEvent(new Event('blur',{bubbles:true}));document.body.click();await sleep(200);done.push('date')}
-    const CL={SL:'Sleeper (SL)','3A':'AC 3 Tier (3A)','2A':'AC 2 Tier (2A)','1A':'AC First Class (1A)','3E':'AC 3 Economy (3E)',CC:'AC Chair car (CC)',EC:'Exec. Chair Car (EC)','2S':'Second Sitting (2S)',EA:'Anubhuti Class (EA)',FC:'First Class (FC)'};
-    if(await dropdown('journeyClass',[CL[D.cls]||D.cls,'('+D.cls+')']))done.push('class');
-    const QU={GN:['GENERAL'],TQ:['TATKAL'],PT:['PREMIUM TATKAL'],LD:['LADIES'],SS:['LOWER BERTH/SR.CITIZEN','LOWER BERTH']};
-    if(await dropdown('journeyQuota',QU[D.quota]||[D.quota]))done.push('quota');
-    toast(done.length?`Filled ${done.join(', ')}. Check them, tap Search, find train ${D.train} and its ${D.cls} fare, then Book Now. On the passenger page tap Fill again.`:'Could not find the search form on this page. Open the IRCTC home page and tap Fill again.')}
-  async function passengers(){const P=D.pax||[];
-    const ages=()=>qa('input[formcontrolname="passengerAge"]').filter(vis);
-    for(let i=0;i<8&&ages().length<P.length;i++){const add=qa('a,span,button').filter(vis).find(e=>/^\+?\s*add passenger$/i.test(e.textContent.trim()));if(!add)break;add.click();await sleep(400)}
-    const names=qa('input[formcontrolname="passengerName"],app-passenger .ui-autocomplete input,app-passenger input[placeholder="Name"],app-passenger input[placeholder="Passenger Name"]').filter(vis);
-    const sel=n=>qa(`select[formcontrolname="${n}"]`).filter(vis);const gs=sel('passengerGender'),bs=sel('passengerBerthChoice'),fs=sel('passengerFoodChoice'),as=ages();let n=0;
-    P.forEach((p,i)=>{if(names[i]&&p.name){setVal(names[i],p.name);names[i].dispatchEvent(new Event('blur',{bubbles:true}));n++}if(as[i]&&p.age)setVal(as[i],String(p.age));
-      pickSel(gs[i],p.gender);if(p.berth)pickSel(bs[i],p.berth);if(p.food)pickSel(fs[i],p.food)});
-    const mob=q('input[formcontrolname="mobileNumber"]');if(mob&&D.mobile&&!mob.value)setVal(mob,D.mobile);
-    toast(n?`Filled ${n} of ${P.length} passengers${P.length>as.length?` (the page has room for ${as.length})`:''}. Check every detail, then continue and pay yourself.`:'Found the passenger form but could not fill it. Fill it by hand this time.')}
-  try{if(qa('input[formcontrolname="passengerAge"]').some(vis)||q('app-passenger'))return passengers();if(q('#origin input'))return search();
-    toast(location.hostname.endsWith('irctc.co.in')?'Open the train search or the passenger page, then tap Fill again.':'This only works on irctc.co.in.')}
-  catch(e){toast('Could not fill this page: '+e.message)}}
-const PAXK='rail-pax';let PAX=[];try{PAX=JSON.parse(localStorage.getItem(PAXK)||'[]')}catch(e){}if(!PAX.length)PAX=[{name:'',age:'',gender:'Male',berth:'No Preference',food:''}];
-try{$('bkMobile').value=localStorage.getItem('rail-pax-mobile')||''}catch(e){}
-const opt=(L,v)=>L.map(x=>{const[val,txt]=Array.isArray(x)?x:[x,x];return`<option value="${val}"${val===v?' selected':''}>${txt}</option>`}).join('');
-function paxUI(){$('paxList').innerHTML=PAX.map((p,i)=>`<div class="pax" data-i="${i}"><input class="in" data-k="name" placeholder="Passenger ${i+1} name (as on ID)" value="${esc(p.name)}" autocomplete="off"><input class="in" data-k="age" inputmode="numeric" maxlength="3" placeholder="Age" value="${esc(p.age)}">${PAX.length>1?`<button class="btn" data-del="${i}" aria-label="Remove passenger ${i+1}">×</button>`:'<span></span>'}
-  <div class="pr"><select class="in" data-k="gender" aria-label="Gender">${opt(['Male','Female','Transgender'],p.gender)}</select><select class="in" data-k="berth" aria-label="Berth">${opt([['No Preference','Any'],'Lower','Middle','Upper','Side Lower','Side Upper',['Window Side','Window']],p.berth)}</select><select class="in" data-k="food" aria-label="Food">${opt([['','Food'],'Veg','Non Veg','No Food'],p.food)}</select></div></div>`).join('')}
-const paxSave=()=>{try{localStorage.setItem(PAXK,JSON.stringify(PAX))}catch(e){}};
-$('paxList').addEventListener('input',e=>{const k=e.target.dataset.k,r=e.target.closest('.pax');if(!k||!r)return;PAX[+r.dataset.i][k]=k==='age'?e.target.value.replace(/\D/g,''):e.target.value;paxSave()});
-$('paxList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){PAX.splice(+d.dataset.del,1);paxSave();paxUI()}});
-$('paxAdd').onclick=()=>{if(PAX.length>=6){$('bkOut').innerHTML='<p class="lerr">IRCTC takes at most 6 passengers on one ticket.</p>';return}PAX.push({name:'',age:'',gender:'Male',berth:'No Preference',food:''});paxSave();paxUI()};
-$('bkMobile').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');try{localStorage.setItem('rail-pax-mobile',e.target.value)}catch(er){}});
-function bookData(){const p=tkParams(),P=PAX.filter(x=>x.name.trim());
-  if(!P.length)throw new Error('Add at least one passenger with a name.');if(P.some(x=>!(+x.age>0)))throw new Error('Every passenger needs an age.');
-  if((p.q==='TQ'||p.q==='PT')&&P.length>4)throw new Error('Tatkal tickets take at most 4 passengers.');
-  return{train:p.n,from:p.f,to:p.t,date:p.d,cls:p.c,quota:p.q,mobile:$('bkMobile').value,pax:P.map(x=>({name:x.name.trim(),age:+x.age,gender:x.gender,berth:x.berth,food:x.food}))}}
-$('bkOpen').onclick=()=>{const out=$('bkOut');let D;try{D=bookData()}catch(e){out.innerHTML=`<p class="lerr">${esc(e.message)}</p>`;return}
-  if(window.HelloAndroid&&HelloAndroid.irctc){HelloAndroid.irctc(JSON.stringify(D),'('+irctcFill.toString()+')');out.innerHTML='<p class="sum" style="font-size:13px">IRCTC is open. Log in yourself, then tap <b>Fill details</b> on the search page and again on the passenger page.</p>';return}
-  const code='javascript:'+encodeURIComponent('('+irctcFill.toString()+')('+JSON.stringify(D)+');void 0');
-  out.innerHTML=`<p class="sum" style="font-size:13px">In a browser the filler is a bookmark. Drag this button to your bookmarks bar, open IRCTC, log in, and click the bookmark on the search page and again on the passenger page. It holds only the details shown here. On a phone, use the Hello Railways app instead.</p>
-    <div class="ctl" style="margin-top:6px"><a class="btn" id="bkLet" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Fill IRCTC · ${esc(D.train)} · ${D.pax.length} pax</a><a class="btn" href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Open IRCTC</a></div>`;
-  $('bkLet').href=code;$('bkLet').addEventListener('click',e=>{e.preventDefault()})};
-paxUI();
-// Book: a journey pane for this train (seats, fare, passengers), then IRCTC opens with everything filled in
-// station codes renamed since the 2017 timetable, as IRCTC knows them now
-const NEWCODE={BCT:'MMCT',CSTM:'CSMT',ALD:'PRYJ',MGS:'DDU',FD:'AYC',HBJ:'RKMP'},nc=c=>NEWCODE[c]||c;
-function toTickets(t){$('tkTrain').value=t.n;if(!t.rrOnly&&t.f){$('tkFrom').value=nc(S[t.f[0]].c);$('tkTo').value=nc(S[t.f[(t.k-1)*4]].c)}else if(t.src){$('tkFrom').value=t.src;$('tkTo').value=t.dst}
-  $('bkTitle').textContent=`${t.n} ${t.nm||''}`;$('tkOut').innerHTML='';$('bkOut').innerHTML='';for(const k of tabs)$('p-'+k).classList.remove('on');$('p-book').classList.add('on');$('panel').scrollTop=0;$('pbody').scrollTop=0}
-$('bkBack').onclick=()=>{tab('train')};
 
 // station: current timetable from RailRadar (saved), also fills in the station's position
 async function stTimetable(si){const s=S[si],box=$('stLive');box.insertAdjacentHTML('beforeend','<p class="sum" data-tmp>Loading timetable…</p>');let html;

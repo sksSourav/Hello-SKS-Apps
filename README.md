@@ -2,6 +2,20 @@
 
 Interactive map of the Indian Railways network: 11,112 trains and 8,148 stations on a map of India with state borders.
 
+> This repository was renamed from `Hello-IRCTC-railways` to **Hello-SKS-Apps** on GitHub (old links redirect). It still holds the railway map, and its Pages site also carries the Hello AI Learning course.
+
+## Where it runs
+
+| Platform | How | Link |
+|---|---|---|
+| Web (any phone, tablet, desktop or TV browser) | GitHub Pages, built by `.github/workflows/pages.yml` on every push | <https://sksSourav.github.io/Hello-SKS-Apps/> and the [Hello apps site](https://sksSourav.github.io/Hello-apps/Hello-IRCTC-railways/) |
+| Offline, one file | `dist/hello-irctc-railways.html` from `scripts/build_static.py` | open it from disk |
+| Android | **Hello Railways**, which bundles the single-file build in a WebView (padded clear of bars, notch and keyboard; Android 9+) | [Hello-Android-Apps/HelloRailways](https://github.com/sksSourav/Hello-Android-Apps/tree/main/HelloRailways) (private) |
+| Server | Flask + gunicorn, Docker or the hosted platforms below (adds the JSON API and the monthly track refresh) | [Deploy to a server](#deploy-to-a-server) |
+| AI course | `Hello-AI-Learning/index.html`, copied into the Pages site | <https://sksSourav.github.io/Hello-SKS-Apps/Hello-AI-Learning/> |
+
+Checked on 2026-12-20: `build_db.py`, the 25 unit tests and `build_static.py` pass; the page renders without sideways scrolling at phone (390 x 844), tablet (820 x 1180), desktop (1440 x 900) and TV (1920 x 1080) sizes.
+
 - **Train:** search a number or name to draw its route with every stop, arrival and departure time, day and distance.
 - **Station:** list every train calling at a station, filter by trains that also call at another station.
 - **Journey:** find trains between two stations, optionally including stations within 25–100 km.
@@ -31,7 +45,8 @@ scripts/
   build_db.py               builds railways.db from data/raw
   fetch_osm_rail.py         downloads OpenStreetMap railway tracks to data/raw/osm_rail.json.gz
   rail_graph.py             track graph: snaps stations to tracks, finds the track path between stops
-tests/                      API and track-graph tests
+tests/                      API, track-graph, refresh and static-build tests
+Hello-AI-Learning/          the AI course page published with the Pages site
 deploy/                     nginx and systemd examples
 DATA_LICENSES.md            data sources, licences, ODbL compliance
 Dockerfile, docker-compose.yml, .github/workflows/ci.yml
@@ -146,7 +161,7 @@ python -m http.server 8080 --directory dist      # then open http://localhost:80
 For the single file, open `dist/hello-irctc-railways.html` in a browser (double-click). To prove it works offline, switch off Wi-Fi first and reload: nothing is requested from the network.
 Check: the map and borders appear, search "12951" and see the route and stops, try the Station and Journey tabs, and switch Curved/Straight.
 
-**GitHub Pages.** Once, in the repository: Settings > Pages > Build and deployment > Source: **GitHub Actions**. After that `.github/workflows/pages.yml` builds and publishes on every push to `main`, and monthly it re-downloads the OpenStreetMap tracks first. The site is at `https://<your-user>.github.io/Hello-IRCTC-railways/`. Run it by hand from the Actions tab (Run workflow, tick "Re-download OpenStreetMap tracks") to refresh the tracks now. To have track-following routes on Pages without waiting for that, commit `data/raw/osm_rail.json.gz` after downloading it.
+**GitHub Pages.** Once, in the repository: Settings > Pages > Build and deployment > Source: **GitHub Actions**. After that `.github/workflows/pages.yml` builds and publishes on every push to `main`, and monthly it re-downloads the OpenStreetMap tracks first. The site is at `https://<your-user>.github.io/<repository>/` (here <https://sksSourav.github.io/Hello-SKS-Apps/>); the workflow also copies `Hello-AI-Learning/` into it. Run it by hand from the Actions tab (Run workflow, tick "Re-download OpenStreetMap tracks") to refresh the tracks now. To have track-following routes on Pages without waiting for that, commit `data/raw/osm_rail.json.gz` after downloading it.
 
 The static site has no server, so the `/api/*` endpoints, the live database refresh and (later) live train data need the Flask server; the page itself does not use them.
 
@@ -172,7 +187,7 @@ git init
 git add .
 git commit -m "Hello-IRCTC-railways: map, API and database"
 git branch -M main
-git remote add origin https://github.com/sksSourav/Hello-IRCTC-railways.git
+git remote add origin https://github.com/sksSourav/Hello-SKS-Apps.git
 git push -u origin main
 ```
 

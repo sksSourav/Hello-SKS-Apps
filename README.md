@@ -26,7 +26,8 @@ Checked on 2026-12-20: `build_db.py`, the 25 unit tests and `build_static.py` pa
 - **Live feed:** trains you follow with their Live button stay on the list after a reload and can refresh by themselves (every 2 to 30 minutes, only while the page is visible). Each change in delay, station or status goes into a feed, newest first, with the change in delay since the last check. The panel shows the requests an hour this costs and the requests left this month, and auto-refresh switches off when fewer than 20 are left.
 - **Live status on NTES:** the "Live status on NTES" button opens the official NTES page. In the Hello Railways Android app it opens in a popup over the map with the train number already typed in; you solve the captcha and read the status on NTES itself (the app reads nothing back from NTES). In a browser it opens NTES in a popup window and copies the train number. Booking is not part of the app.
 - **Tap a train on the map:** tapping a train's name, its small train picture, its route line, its label or its marker opens it in the Train tab.
-- **Live weather:** animated surface wind, a temperature map and rain (blue streaks, mm/h, from current 15-minute precipitation) from [Open-Meteo](https://open-meteo.com/) (buttons at the bottom right; tap the map for the values there). Current conditions on a 2° grid, refreshed every 30 minutes and cached in the browser.
+- **Live weather:** animated surface wind, a temperature map and rain (blue streaks, mm/h, from current 15-minute precipitation) from [Open-Meteo](https://open-meteo.com/) (buttons at the bottom right; tap the map for the values there). Current conditions on a 2° grid, refreshed every 30 minutes and cached in the browser. If Open-Meteo fails, the same layers show NOAA's GFS forecast and are labelled as the backup.
+- **Station forecast:** the Station tab shows up to 9 days of weather from MET Norway for the station, or for the nearest of 683 stations that have one.
 - Pin stations, train labels drawn along their lines when zoomed in, Balangir always shown.
 - Routes follow the real railway tracks from OpenStreetMap once you add the track file (see [Real track shapes](#real-track-shapes-from-openstreetmap)); otherwise they are straight lines between stops.
 
@@ -79,10 +80,11 @@ No JavaScript build tools, npm packages or CDNs. The page is one HTML file with 
 |---|---|---|
 | Overpass API (`https://overpass-api.de/api/interpreter` by default) | only when you run `scripts/fetch_osm_rail.py` | public and free with fair-use limits; the script waits between requests and backs off when the server is busy. Use `--overpass` for another instance. |
 | Open-Meteo forecast API (`https://api.open-meteo.com/v1/forecast`) | in visitors' browsers, only while a weather layer is on (Wind is on by default) | free, no key, CC BY 4.0, fair-use limit 10,000 calls a day; one refresh of the 306-point grid counts as 306 calls, so the page caches it for 30 minutes |
+| `raw.githubusercontent.com` (branch `hello-space-data` of the Hello-apps repository) | in visitors' browsers, when Open-Meteo fails (`railways-gfs.json`) and when a station is opened (`railways-met.json`) | made by `scripts/railway_weather.py` in that repository, every 2 hours (MET Norway at most every 5) |
 | RailRadar API (`https://api.railradar.in/v1`) | in visitors' browsers, only when they tap a Live button and have saved their own key | free key: 500 requests a month, 30 a minute |
 | PyPI, Docker Hub, GitHub | installing, building and CI | |
 
-Apart from the live weather layers, the website calls no outside services: visitors' browsers load everything else from your server. With every weather layer off, nothing is requested from anywhere else.
+Apart from the weather, the website calls no outside services: visitors' browsers load everything else from your server. With every weather layer off, nothing is requested from anywhere else until you open a station (its forecast).
 
 ### Browser
 

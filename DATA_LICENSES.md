@@ -53,6 +53,16 @@ If you change the matching (for example different thresholds) and publish the re
 
 The Wind, Temp and Humidity map layers use current conditions from the [Open-Meteo](https://open-meteo.com/) forecast API, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The page fetches them in the visitor's browser only while a layer is on, and credits "Open-Meteo.com (CC BY 4.0)" next to the layer legend and in the page's Data sources list. Nothing is stored on the server. The free API is for non-commercial use; a commercial deployment needs an Open-Meteo API subscription.
 
+## Backup weather (NOAA GFS, public domain)
+
+When Open-Meteo doesn't answer, the same layers show the forecast of NOAA's [GFS](https://www.nco.ncep.noaa.gov/pmb/products/gfs/) model for that moment, labelled "NOAA GFS (backup)". US government data, public domain.
+
+## Station forecast (MET Norway, CC BY 4.0)
+
+The forecast in the Station tab is based on data from [MET Norway](https://www.met.no/en), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: its time steps are joined into one row a day (high, low, total rain, strongest wind). MET Norway [doesn't want browsers and phone apps to call its service directly](https://docs.api.met.no/doc/TermsOfService), so a scheduled job asks for the forecasts of 683 stations and the page reads that copy.
+
+Both come from `railways-gfs.json` and `railways-met.json` on the `hello-space-data` branch of the [Hello-apps](https://github.com/sksSourav/Hello-apps) repository, made there by `scripts/railway_weather.py`.
+
 ## Figtree typeface (SIL OFL 1.1)
 
 - Files: `app/static/fonts/Figtree-Variable.woff2`, licence in `app/static/fonts/OFL.txt`

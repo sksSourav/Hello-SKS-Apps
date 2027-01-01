@@ -57,7 +57,7 @@ jobs:
       - run: python scripts/build_static.py
       - name: Add the AI learning course to the site
         run: cp -r Hello-AI-Learning dist/Hello-AI-Learning
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

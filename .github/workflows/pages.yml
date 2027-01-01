@@ -37,7 +37,7 @@ jobs:
 
       - name: Restore OSM tile cache
         if: github.event_name == 'schedule' || inputs.refresh_tracks
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data/osm_cache
           key: osm-tiles-${{ github.run_id }}
